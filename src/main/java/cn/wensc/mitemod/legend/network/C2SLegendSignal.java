@@ -1,0 +1,68 @@
+package cn.wensc.mitemod.legend.network;
+
+import cn.wensc.mitemod.legend.LegendInit;
+import cn.wensc.mitemod.legend.api.ILegendPlayer;
+import cn.wensc.mitemod.legend.inventory.container.ContainerPersonProperties;
+import moddedmite.rustedironcore.network.Network;
+import moddedmite.rustedironcore.network.Packet;
+import moddedmite.rustedironcore.network.PacketByteBuf;
+import net.minecraft.EntityPlayer;
+import net.minecraft.Packet100OpenWindow;
+import net.minecraft.ResourceLocation;
+import net.minecraft.ServerPlayer;
+
+public class C2SLegendSignal implements Packet {
+    public static final int OPEN_PROPERTIES = 0;
+    public static final int CAST_SKILL = 1;
+    public static final int CYCLE_SKILL = 2;
+
+    private int action;
+    private byte dir;
+
+    public C2SLegendSignal(int action) {
+        this.action = action;
+    }
+
+    public C2SLegendSignal(int action, byte dir) {
+        this.action = action;
+        this.dir = dir;
+    }
+
+    public C2SLegendSignal(PacketByteBuf buf) {
+        this.action = buf.readByte() & 255;
+        this.dir = buf.readByte();
+    }
+
+    @Override
+    public void write(PacketByteBuf buf) {
+        buf.writeByte(action);
+        buf.writeByte(dir);
+    }
+
+    @Override
+    public void apply(EntityPlayer player) {
+        if (action == CAST_SKILL) {
+            ((ILegendPlayer) player).castLegendSoulSkill();
+            return;
+        }
+        if (action == CYCLE_SKILL) {
+            ((ILegendPlayer) player).getSoulRingSkillManager().stepActiveSlot(dir);
+            return;
+        }
+        if (action != OPEN_PROPERTIES || !(player instanceof ServerPlayer)) return;
+
+        ServerPlayer serverPlayer = (ServerPlayer) player;
+        ContainerPersonProperties container = new ContainerPersonProperties(player);
+        int windowId = Network.nextWindowId(serverPlayer);
+        serverPlayer.openContainer = container;
+        container.windowId = windowId;
+        serverPlayer.playerNetServerHandler.sendPacketToPlayer(new Packet100OpenWindow(
+                windowId, LegendInit.PROPERTIES_WINDOW_TYPE, "魂环属性", container.inventorySlots.size(), true));
+        serverPlayer.sendContainerAndContentsToPlayer(container, container.getInventory());
+    }
+
+    @Override
+    public ResourceLocation getChannel() {
+        return LegendNetwork.CLIENT_SIGNAL;
+    }
+}

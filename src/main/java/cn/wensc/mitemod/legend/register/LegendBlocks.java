@@ -1,0 +1,53 @@
+package cn.wensc.mitemod.legend.register;
+
+import cn.wensc.mitemod.legend.LegendInit;
+import cn.wensc.mitemod.legend.block.BlockLevelSoulRingGradeStoneCore;
+import cn.wensc.mitemod.legend.block.BlockLevelSoulRingStoneBase;
+import cn.wensc.mitemod.legend.block.BlockLevelSoulRingStoneCore;
+import cn.wensc.mitemod.legend.block.BlockLevelSoulRingStoneFrame;
+import cn.wensc.mitemod.legend.block.BlockOreChalcedony;
+import cn.wensc.mitemod.legend.block.BlockOreSoul;
+import cn.wensc.mitemod.legend.block.BlockSoulStorage;
+import net.minecraft.Block;
+import net.minecraft.Material;
+import net.xiaoyu233.fml.reload.event.ItemRegistryEvent;
+import net.xiaoyu233.fml.reload.utils.IdUtil;
+
+public class LegendBlocks {
+    public static final Block oreChalcedony = new BlockOreChalcedony(getNextBlockID(), Material.stone, 2);
+    public static final Block oreSoul = new BlockOreSoul(getNextBlockID());
+    public static final Block blockSoul = new BlockSoulStorage(getNextBlockID());
+    public static final Block soulRingFrame = new BlockLevelSoulRingStoneFrame(getNextBlockID(), Material.stone)
+            .setUnlocalizedName("levelSoulRingStoneFrame");
+    public static final Block soulRingBase = new BlockLevelSoulRingStoneBase(getNextBlockID(), Material.stone)
+            .setUnlocalizedName("levelSoulRingStoneBase");
+    public static final Block levelSoulRingCore = new BlockLevelSoulRingStoneCore(getNextBlockID(), Material.stone)
+            .setUnlocalizedName("levelSoulRingStoneCore");
+    public static final Block levelSoulRingGradeCore = new BlockLevelSoulRingGradeStoneCore(getNextBlockID(), Material.stone)
+            .setUnlocalizedName("levelSoulRingGradeStoneCore");
+
+    private static int getNextBlockID() {
+        return IdUtil.getNextBlockID();
+    }
+
+    public static void registerBlocks(ItemRegistryEvent event) {
+        registerBlock(event, "block_chalcedony", "oreChalcedony", oreChalcedony);
+        registerBlock(event, "soul_ore", "oreSoul", oreSoul);
+        registerBlock(event, "soul_block", "blockSoul", blockSoul);
+        registerMultiTextureBlock(event, "level_soulring/frame_0", "levelSoulRingStoneFrame", soulRingFrame, BlockLevelSoulRingStoneFrame.SUBNAMES);
+        registerMultiTextureBlock(event, "level_soulring/base_0", "levelSoulRingStoneBase", soulRingBase, BlockLevelSoulRingStoneBase.SUBNAMES);
+        registerMultiTextureBlock(event, "level_soulring/core_0", "levelSoulRingStoneCore", levelSoulRingCore, BlockLevelSoulRingStoneCore.SUBNAMES);
+        registerMultiTextureBlock(event, "level_soulring/grade_0", "levelSoulRingGradeStoneCore", levelSoulRingGradeCore, BlockLevelSoulRingGradeStoneCore.SUBNAMES);
+    }
+
+    private static void registerBlock(ItemRegistryEvent event, String texture, String name, Block block) {
+        event.registerItemBlock(LegendInit.MOD_ID, LegendInit.RESOURCE_PREFIX + texture, name, block);
+        block.setUnlocalizedName(name);
+    }
+
+    private static void registerMultiTextureBlock(ItemRegistryEvent event, String texture, String name, Block block, String[] subnames) {
+        registerBlock(event, texture, name, block);
+        net.minecraft.Item.itemsList[block.blockID] = new net.minecraft.ItemMultiTextureTile(block, subnames)
+                .setUnlocalizedName(name);
+    }
+}

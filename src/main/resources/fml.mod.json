@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "mite_legend",
+  "version": "${version}",
+  "name": "MITE Legend",
+  "description": "Soul ring gameplay for MITE 1.6.4",
+  "authors": [
+    "wensc"
+  ],
+  "license": "Copyright (c) wensc. All rights reserved. See LICENSE for terms.",
+  "environment": "*",
+  "icon": "assets/mite_legend/textures/icon.png",
+  "depends": {
+    "minecraft": "1.6.4-mite",
+    "fishmodloader": ">=3.4.1",
+    "rusted_iron_core": ">=1.6.0"
+  },
+  "entrypoints": {
+    "main": [
+      "cn.wensc.mitemod.legend.LegendInit"
+    ],
+    "emi": [
+      "cn.wensc.mitemod.legend.compat.LegendEmiPlugin"
+    ]
+  },
+  "mixins": [
+    "mite_legend.mixins.json",
+    "mite_legend.client.mixins.json"
+  ],
+  "accessWidener": "mite_legend.accesswidener",
+  "custom": {
+    "loom:injected_interfaces": {
+      "net/minecraft/EntityPlayer": [
+        "cn/wensc/mitemod/legend/api/ILegendPlayer"
+      ],
+      "net/minecraft/EntityMob": [
+        "cn/wensc/mitemod/legend/api/ILegendMob"
+      ],
+      "net/minecraft/EntityLivingBase": [
+        "cn/wensc/mitemod/legend/api/ILegendAttributes",
+        "cn/wensc/mitemod/legend/api/ILegendLiving"
+      ]
+    }
+  }
+}

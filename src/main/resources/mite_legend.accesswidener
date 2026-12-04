@@ -1,0 +1,5 @@
+accessWidener v2 named
+accessible method net/minecraft/EnumDirection getFace ()Lnet/minecraft/EnumFace;
+accessible field net/minecraft/Entity rand Ljava/util/Random;
+accessible field net/minecraft/WorldGenMinable numberOfBlocks I
+accessible field net/minecraft/Minecraft renderEngine Lnet/minecraft/TextureManager;

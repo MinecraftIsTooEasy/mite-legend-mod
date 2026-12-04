@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "package": "cn.wensc.mitemod.legend.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "target": "DEFAULT",
+  "minVersion": "0.8.3",
+  "mixins": [
+    "entity.PlayerMixin",
+    "entity.EntityMobMixin",
+    "entity.EntityLivingMixin",
+    "entity.EntityLivingBaseMixin",
+    "entity.AttackDamageMixin",
+    "entity.PlayerAttackMixin",
+    "item.SlotCraftingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
