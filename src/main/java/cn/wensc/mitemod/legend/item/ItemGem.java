@@ -56,18 +56,19 @@ public class ItemGem extends Item {
         return itemStack.getItemSubtype() == 0 ? 0.1D : 1D;
     }
 
-    // 照搬 OLD ItemGem1Phase L35-113
+    // 照搬 OLD ItemGem1Phase L35-113：宝石写入/校验的是玩家实体字段（raw），
+    // 不是八卦+戒指合并后的 getter；两类数值只在最终展示/计算时由 getter 临时相加。
     private void addProperty(int subtype, net.minecraft.EntityPlayer player, int total) {
         ILegendAttributes a = (ILegendAttributes) player;
         switch (subtype) {
-            case 0: a.setGemDamage(a.getGemDamage() + total * 0.1f); break;
-            case 1: a.setDamagePower(a.getDamagePower() + total); break;
-            case 2: a.setCrit(a.getCrit() + total); break;
-            case 3: a.setCritDamage(a.getCritDamage() + total); break;
-            case 4: a.setParry(a.getParry() + total); break;
-            case 5: a.setPuncture(a.getPuncture() + total); break;
-            case 6: a.setDodge(a.getDodge() + total); break;
-            case 7: a.setAccuracy(a.getAccuracy() + total); break;
+            case 0: a.setGemDamage(a.getRawGemDamage() + total * 0.1f); break;
+            case 1: a.setDamagePower(a.getRawDamagePower() + total); break;
+            case 2: a.setCrit(a.getRawCrit() + total); break;
+            case 3: a.setCritDamage(a.getRawCritDamage() + total); break;
+            case 4: a.setParry(a.getRawParry() + total); break;
+            case 5: a.setPuncture(a.getRawPuncture() + total); break;
+            case 6: a.setDodge(a.getRawDodge() + total); break;
+            case 7: a.setAccuracy(a.getRawAccuracy() + total); break;
             default: break;
         }
     }
@@ -75,14 +76,14 @@ public class ItemGem extends Item {
     private int getCurrentProperty(int subtype, net.minecraft.EntityPlayer player) {
         ILegendAttributes a = (ILegendAttributes) player;
         switch (subtype) {
-            case 0: return (int) (a.getGemDamage() * 10f);
-            case 1: return a.getDamagePower();
-            case 2: return a.getCrit();
-            case 3: return a.getCritDamage();
-            case 4: return a.getParry();
-            case 5: return a.getPuncture();
-            case 6: return a.getDodge();
-            case 7: return a.getAccuracy();
+            case 0: return net.minecraft.MathHelper.floor_float(a.getRawGemDamage() * 10f);
+            case 1: return a.getRawDamagePower();
+            case 2: return a.getRawCrit();
+            case 3: return a.getRawCritDamage();
+            case 4: return a.getRawParry();
+            case 5: return a.getRawPuncture();
+            case 6: return a.getRawDodge();
+            case 7: return a.getRawAccuracy();
             default: return 0;
         }
     }

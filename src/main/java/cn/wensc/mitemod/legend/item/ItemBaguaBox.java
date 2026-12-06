@@ -3,6 +3,7 @@ package cn.wensc.mitemod.legend.item;
 import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.register.LegendCreativeTabs;
 import cn.wensc.mitemod.legend.register.LegendItems;
+import cn.wensc.mitemod.legend.sound.LegendSounds;
 import net.minecraft.CreativeTabs;
 import net.minecraft.EntityPlayer;
 import net.minecraft.Icon;
@@ -67,6 +68,8 @@ public class ItemBaguaBox extends Item {
     public boolean onItemRightClick(EntityPlayer player, float partialTicks, boolean ctrl) {
         if (player.onServer()) {
             player.causeBreakingItemEffect(this, player.inventory.currentItem);
+            LegendSounds.GEMBOX_OPEN.play(player.worldObj, player.posX, player.posY, player.posZ,
+                    0.8F, 0.8F + player.worldObj.rand.nextFloat() * 0.4F);
             ItemStack current = player.getHeldItemStack();
             if (current == null) return true;
             int level = Math.max(0, Math.min(LegendItems.BAGUA.length - 1, current.getItemSubtype()));

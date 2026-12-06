@@ -5,6 +5,7 @@ import moddedmite.rustedironcore.network.Network;
 import moddedmite.rustedironcore.network.Packet;
 import moddedmite.rustedironcore.network.PacketReader;
 import net.minecraft.ResourceLocation;
+import net.minecraft.ServerPlayer;
 
 public class LegendNetwork {
     public static final ResourceLocation CLIENT_SIGNAL = new ResourceLocation(LegendInit.MOD_ID, "client_signal");
@@ -12,6 +13,7 @@ public class LegendNetwork {
     public static final ResourceLocation STORAGE_SYNC = new ResourceLocation(LegendInit.MOD_ID, "storage_sync");
     public static final ResourceLocation STORAGE_CHANGE = new ResourceLocation(LegendInit.MOD_ID, "storage_change");
     public static final ResourceLocation DAMAGE_MONITOR = new ResourceLocation(LegendInit.MOD_ID, "damage_monitor");
+    public static final ResourceLocation CONFIG_SYNC = new ResourceLocation(LegendInit.MOD_ID, "config_sync");
 
     public static void init() {
         PacketReader.registerClientPacketReader(ATTRIBUTES, S2CAttributes::new);
@@ -19,6 +21,7 @@ public class LegendNetwork {
         PacketReader.registerClientPacketReader(STORAGE_SYNC, S2CLegendStorage::new);
         PacketReader.registerServerPacketReader(STORAGE_CHANGE, C2SLegendStorage::new);
         PacketReader.registerClientPacketReader(DAMAGE_MONITOR, PacketDamageMonitor::new);
+        PacketReader.registerClientPacketReader(CONFIG_SYNC, S2CConfigSync::new);
     }
 
     public static void sendToServer(Packet packet) {
@@ -27,5 +30,9 @@ public class LegendNetwork {
 
     public static void sendToAllPlayers(Packet packet) {
         Network.sendToAllPlayers(packet);
+    }
+
+    public static void sendToPlayer(ServerPlayer player, Packet packet) {
+        Network.sendToClient(player, packet);
     }
 }

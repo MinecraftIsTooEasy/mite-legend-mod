@@ -1,14 +1,14 @@
 package cn.wensc.mitemod.legend.events;
 
-import cn.wensc.mitemod.legend.api.ILegendPlayer;
+import cn.wensc.mitemod.legend.soul.LegendLivingData;
 import moddedmite.rustedironcore.api.event.listener.IPlayerAttributeListener;
 import net.minecraft.EntityPlayer;
 
 public class LegendPlayerAttribute implements IPlayerAttributeListener {
     @Override
     public float onHealthLimitModify(EntityPlayer player, float original) {
-        int[] attributes = ((ILegendPlayer) player).getLegendAttributes();
-        return original + attributes[0] / 20.0F + attributes[1] / 50.0F;
+        // 照搬 OLD EntityPlayer.getHealthLimit L1572-1575：血量上限只加魂环血量加成，不掺杂八卦/宝石数值
+        return original + LegendLivingData.getSoulRingHealthRateSum(player);
     }
 
     @Override

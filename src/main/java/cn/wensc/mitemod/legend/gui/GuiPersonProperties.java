@@ -5,6 +5,7 @@ import cn.wensc.mitemod.legend.api.ILegendAttributes;
 import cn.wensc.mitemod.legend.api.ILegendPlayer;
 import cn.wensc.mitemod.legend.inventory.container.ContainerPersonProperties;
 import cn.wensc.mitemod.legend.inventory.container.SlotSoulRing;
+import cn.wensc.mitemod.legend.register.LegendItems;
 import cn.wensc.mitemod.legend.soul.SoulRingSkillManager;
 import net.minecraft.EntityPlayer;
 import net.minecraft.I18n;
@@ -57,6 +58,15 @@ public class GuiPersonProperties extends net.minecraft.GuiContainer {
         });
         this.drawSoulRingSlotCooldowns();
         this.drawLockedSoulRingSlots();
+        this.drawAlchemyPillCooldown();
+    }
+
+    private void drawAlchemyPillCooldown() {
+        int cooldown = ((ILegendPlayer) this.entityPlayer).getPillCooldownTime();
+        if (cooldown <= 0) return;
+        String text = LegendItems.alchemyPill.formatCooldownTime(cooldown);
+        // 照搬 OLD GuiPersonProperties L43-46
+        this.fontRenderer.drawString(text, 9 + 4 * 18, 17 + 3, 2631720);
     }
 
     private void drawSoulRingSlotCooldowns() {

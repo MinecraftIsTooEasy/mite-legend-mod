@@ -24,8 +24,10 @@ public abstract class SlotCraftingMixin extends Slot {
         super(inventory, index, x, y);
     }
 
-    @Inject(method = "onCrafting(Lnet/minecraft/ItemStack;I)V", at = @At("RETURN"))
-    private void legend$mergeBagua(ItemStack result, int amount, CallbackInfo ci) {
+    // RIC 的 SlotCrafting.onPickupFromSlot 调用的是单参数 onCrafting(ItemStack)，与源码一致；
+    // 之前注入双参数重载导致合并逻辑从未执行。
+    @Inject(method = "onCrafting(Lnet/minecraft/ItemStack;)V", at = @At("RETURN"))
+    private void legend$mergeBagua(ItemStack result, CallbackInfo ci) {
         if (result == null || !(result.getItem() instanceof ItemBagua)) return;
         NBTTagCompound first = null;
         int max = ((ItemBagua) result.getItem()).getMaxProperties();

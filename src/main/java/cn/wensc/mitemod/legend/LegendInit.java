@@ -1,10 +1,13 @@
 package cn.wensc.mitemod.legend;
 
+import cn.wensc.mitemod.legend.compat.LegendITEIntegration;
+import cn.wensc.mitemod.legend.config.LegendConfig;
 import cn.wensc.mitemod.legend.events.LegendFishEvents;
 import cn.wensc.mitemod.legend.events.LegendRICEvents;
 import cn.wensc.mitemod.legend.keybinding.LegendKeybindings;
 import cn.wensc.mitemod.legend.network.LegendNetwork;
 import cn.wensc.mitemod.legend.recipes.LegendSmelting;
+import cn.wensc.mitemod.legend.sound.LegendSounds;
 import moddedmite.rustedironcore.api.event.Handlers;
 import net.fabricmc.api.ModInitializer;
 import net.xiaoyu233.fml.FishModLoader;
@@ -20,13 +23,16 @@ public class LegendInit implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        LegendConfig.load();
         MITEEvents.MITE_EVENT_BUS.register(new LegendFishEvents());
         ModResourceManager.addResourcePackDomain(MOD_ID);
         LegendRICEvents.register();
         LegendSmelting.register();
+        LegendSounds.register();
         if (!FishModLoader.isServer()) {
             Handlers.Keybinding.register(LegendKeybindings::register);
         }
         LegendNetwork.init();
+        LegendITEIntegration.register();
     }
 }

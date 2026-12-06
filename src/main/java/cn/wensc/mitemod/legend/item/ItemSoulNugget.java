@@ -10,5 +10,6 @@ public class ItemSoulNugget extends Item {
         super(id, LegendMaterials.SOUL, LegendInit.RESOURCE_PREFIX + "nuggets/soul");
         this.setUnlocalizedName("soulNugget");
         this.setCreativeTab(LegendCreativeTabs.tabLegendItem);
+        this.setCraftingDifficultyAsComponent(LegendMaterials.SOUL_DURABILITY * 100.0F / 9.0F);
     }
 }

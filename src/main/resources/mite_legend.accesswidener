@@ -3,3 +3,6 @@ accessible method net/minecraft/EnumDirection getFace ()Lnet/minecraft/EnumFace;
 accessible field net/minecraft/Entity rand Ljava/util/Random;
 accessible field net/minecraft/WorldGenMinable numberOfBlocks I
 accessible field net/minecraft/Minecraft renderEngine Lnet/minecraft/TextureManager;
+accessible field net/minecraft/ContainerWorkbench x I
+accessible field net/minecraft/ContainerWorkbench y I
+accessible field net/minecraft/ContainerWorkbench z I

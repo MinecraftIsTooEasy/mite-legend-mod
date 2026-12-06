@@ -3,8 +3,6 @@ package cn.wensc.mitemod.legend.mixin.entity;
 import cn.wensc.mitemod.legend.register.LegendItems;
 import cn.wensc.mitemod.legend.api.ILegendMob;
 import cn.wensc.mitemod.legend.item.ItemSoulRing;
-import cn.wensc.mitemod.legend.network.LegendNetwork;
-import cn.wensc.mitemod.legend.network.S2CAttributes;
 import cn.wensc.mitemod.legend.soul.LegendMobRings;
 import cn.wensc.mitemod.legend.soul.SoulRingSkillType;
 import net.minecraft.EntityCreature;
@@ -168,8 +166,7 @@ public abstract class EntityMobMixin extends EntityCreature implements ILegendMo
                     && canSeeTarget(true)
                     && cn.wensc.mitemod.legend.soul.LegendLivingData.getSoulRingRateSum(this) > 0) {
                 LegendMobRings.castFirstReady((EntityMob) (Object) this, target);
-            }
-            LegendNetwork.sendToAllPlayers(new S2CAttributes((EntityMob) (Object) this));
-        }
+                }
+                }
     }
 }

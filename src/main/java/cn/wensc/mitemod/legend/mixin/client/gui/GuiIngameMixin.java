@@ -1,10 +1,12 @@
 package cn.wensc.mitemod.legend.mixin.client.gui;
 
 import cn.wensc.mitemod.legend.api.ILegendPlayer;
+import cn.wensc.mitemod.legend.config.LegendConfig;
 import cn.wensc.mitemod.legend.item.ItemSoulSkillIcon;
 import cn.wensc.mitemod.legend.soul.SoulRingSkillManager;
 import cn.wensc.mitemod.legend.soul.SoulRingSkillType;
 import net.minecraft.EntityPlayer;
+import net.minecraft.EnumChatFormatting;
 import net.minecraft.Gui;
 import net.minecraft.GuiIngame;
 import net.minecraft.Icon;
@@ -99,5 +101,15 @@ public abstract class GuiIngameMixin {
                 this.mc.fontRenderer.drawString(name, x + box / 2 - nw / 2, y - 10, 0xFFFFFFFF);
             }
         }
+    }
+
+    @Inject(method = "renderGameOverlay", at = @At("RETURN"))
+    private void legend$drawDifficultyHud(float partialTicks, boolean flag, int mouseX, int mouseY, CallbackInfo ci) {
+        Minecraft mc = this.mc;
+        if (mc == null || mc.thePlayer == null || mc.theWorld == null) return;
+        ScaledResolution res = new ScaledResolution(mc.gameSettings, mc.displayWidth, mc.displayHeight);
+        String text = "难度: " + EnumChatFormatting.GOLD + LegendConfig.difficultyName();
+        int x = res.getScaledWidth() - mc.fontRenderer.getStringWidth(text) - 2;
+        mc.fontRenderer.drawString(text, x, 2, 14737632);
     }
 }

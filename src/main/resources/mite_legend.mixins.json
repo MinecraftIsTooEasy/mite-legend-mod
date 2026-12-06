@@ -6,11 +6,22 @@
   "minVersion": "0.8.3",
   "mixins": [
     "entity.PlayerMixin",
+    "entity.ServerPlayerDimensionSyncMixin",
     "entity.EntityMobMixin",
     "entity.EntityLivingMixin",
     "entity.EntityLivingBaseMixin",
     "entity.AttackDamageMixin",
     "entity.PlayerAttackMixin",
+    "entity.EntityAITargetMixin",
+    "entity.EntityArrowDamageMixin",
+    "entity.EntityCreeperExplosionMixin",
+    "entity.EntityTrackerEntryMixin",
+    "entity.EntityPhaseSpiderMixin",
+    "item.ItemToolSoulHarvestMixin",
+    "item.PotionHelperMixin",
+    "material.MaterialSoulDamageMixin",
+    "world.WorldMixin",
+    "world.SpawnerAnimalsMixin",
     "item.SlotCraftingMixin"
   ],
   "injectors": {

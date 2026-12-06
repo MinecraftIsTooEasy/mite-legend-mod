@@ -1,13 +1,17 @@
 package cn.wensc.mitemod.legend.soul;
 
+import cn.wensc.mitemod.legend.api.ILegendAttributes;
 import cn.wensc.mitemod.legend.register.LegendItems;
 import cn.wensc.mitemod.legend.api.ILegendMob;
 import cn.wensc.mitemod.legend.config.LegendConfig;
 import cn.wensc.mitemod.legend.item.ItemSoulRing;
 import moddedmite.rustedironcore.api.world.Dimension;
+import net.minecraft.EntityBat;
+import net.minecraft.EntityCubic;
 import net.minecraft.EntityDragon;
 import net.minecraft.EntityLivingBase;
 import net.minecraft.EntityMob;
+import net.minecraft.EntityPhaseSpider;
 import net.minecraft.EntityWither;
 import net.minecraft.ItemStack;
 import net.minecraft.World;
@@ -23,7 +27,9 @@ public final class LegendMobRings {
     }
 
     public static void generate(EntityLivingBase entity) {
-        if (!(entity instanceof EntityMob) || !entity.onServer()) return;
+        if (!entity.onServer()) return;
+        applySpawnAttributes(entity);
+        if (!(entity instanceof EntityMob)) return;
         ILegendMob mob = (ILegendMob) entity;
         List<Integer> tiers = new ArrayList<>(mob.getLegendSoulRingTiers());
         Random random = entity.getRNG();
@@ -67,14 +73,70 @@ public final class LegendMobRings {
         for (int tier : tiers) maxTier = Math.max(maxTier, tier);
         mob.setLegendStage((byte) Math.min(7, tiers.size()));
         mob.setLegendSoulGrade((byte) maxTier);
+        applySoulRingAttributes(entity);
+    }
+
+    /**
+     * 照搬 OLD EntityLivingBase.onSpawned L3579-3615：
+     * 怪物/蝙蝠/Cubic 生成时按坐标与维度附加基础属性，即便没有魂环也会产生强化值。
+     */
+    private static void applySpawnAttributes(EntityLivingBase entity) {
+        if (!(entity instanceof EntityMob) && !(entity instanceof EntityBat) && !(entity instanceof EntityCubic)) return;
+        if (entity.posX == 0D && entity.posY == 0D && entity.posZ == 0D) {
+            net.minecraft.Minecraft.setErrorMessage("call generate soulRing too early, cant find position");
+            return;
+        }
+
+        int posX = Math.abs((int) entity.posX);
+        int posZ = Math.abs((int) entity.posZ);
+        int maxCoord;
+        int baseRate;
+        if (entity.worldObj.isOverworld()) {
+            maxCoord = Math.max(posX * 2, posZ * 2);
+            baseRate = 1;
+        } else if (entity.worldObj.isUnderworld()) {
+            maxCoord = Math.max(posX * 10, posZ * 10);
+            baseRate = 2;
+        } else if (entity.worldObj.isTheNether()) {
+            maxCoord = Math.max(posX * 20, posZ * 20);
+            baseRate = 3;
+        } else if (entity.worldObj.isTheEnd()) {
+            maxCoord = Math.max(posX * 5000, posZ * 5000);
+            baseRate = 1;
+        } else {
+            maxCoord = 0;
+            baseRate = 0;
+        }
+
+        double rate = (double) maxCoord / 1000000D;
+        ILegendAttributes attributes = (ILegendAttributes) entity;
+        attributes.setPuncture(attributes.getPuncture() + baseRate * 150);
+        attributes.setAccuracy(attributes.getAccuracy() + baseRate * 250);
+
+        if (entity instanceof EntityPhaseSpider) return;
+        if (!entity.worldObj.isOverworld()) {
+            attributes.addAllAttributeDependsOnRate(baseRate * 20);
+        }
+        if (entity.getRNG().nextDouble() < rate * 100D) {
+            attributes.addAllAttributeDependsOnRate(10 + (int) (rate * 10D) * 5);
+        }
+    }
+
+    public static void applyLoadedAttributes(EntityLivingBase entity) {
+        applySpawnAttributes(entity);
+        applySoulRingAttributes(entity);
+    }
+
+    private static void applySoulRingAttributes(EntityLivingBase entity) {
+        if (!(entity instanceof EntityMob)) return;
         int soulRingSum = LegendLivingData.getSoulRingRateSum(entity);
-        if(soulRingSum != 0) {
-            entity.setHealth(entity.getMaxHealth());
-            ((cn.wensc.mitemod.legend.api.ILegendAttributes) entity).addAllAttributeDependsOnRate(10 * soulRingSum);
-            if(entity.getEntityAttributeValue(net.minecraft.SharedMonsterAttributes.movementSpeed) > 0d) {
-                entity.setEntityAttribute(net.minecraft.SharedMonsterAttributes.movementSpeed,
-                        entity.getEntityAttributeValue(net.minecraft.SharedMonsterAttributes.movementSpeed) + (double) soulRingSum * 0.0025d);
-            }
+        if (soulRingSum == 0) return;
+        entity.setHealth(entity.getMaxHealth());
+        ((ILegendAttributes) entity).addAllAttributeDependsOnRate(10 * soulRingSum);
+        if (entity.getEntityAttributeValue(net.minecraft.SharedMonsterAttributes.movementSpeed) > 0d) {
+            entity.setEntityAttribute(net.minecraft.SharedMonsterAttributes.movementSpeed,
+                    entity.getEntityAttributeValue(net.minecraft.SharedMonsterAttributes.movementSpeed)
+                            + (double) soulRingSum * 0.0025d);
         }
     }
 

@@ -20,6 +20,7 @@ public class ItemSoulSkillBox extends Item {
     public ItemSoulSkillBox(int id) {
         super(id, LegendInit.RESOURCE_PREFIX + "soul_skill_box", EnumSoulRing.values().length);
         this.setMaterial(Material.iron);
+        this.setLowestCraftingDifficultyToProduce(25.0F);
         this.setMaxStackSize(8);
         this.setUnlocalizedName("soul_skill_box");
         this.setCreativeTab(LegendCreativeTabs.tabLegendItem);

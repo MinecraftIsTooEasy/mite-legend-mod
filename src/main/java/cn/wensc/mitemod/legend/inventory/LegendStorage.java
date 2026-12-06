@@ -8,6 +8,7 @@ import net.minecraft.NBTTagList;
 
 public class LegendStorage implements IInventory {
     public static final int SIZE = 18;
+    public static final int PILL_SLOT = 9;
     /** 玩家 NBT 里的独立键，不使用任何物品栏/护甲槽容器 */
     public static final String NBT_KEY = "MiteLegendStorage";
 
@@ -24,6 +25,11 @@ public class LegendStorage implements IInventory {
             if (slot >= 0 && slot < SIZE) {
                 stacks[slot] = ItemStack.loadItemStackFromNBT(entry);
             }
+        }
+        // 兼容旧存档：源码中 P 界面没有宝石槽，旧存档槽 9 的宝石直接清除，避免占住保命符槽。
+        if (stacks[PILL_SLOT] != null
+                && "gem_1Phase".equals(stacks[PILL_SLOT].getItem().getUnlocalizedName())) {
+            stacks[PILL_SLOT] = null;
         }
         // 读到数据后必须保持 dirty，让服务端在 tick 里把存档状态下发客户端；
         // 否则客户端 storage 永远为空，slotClick 会把属性槽物品判定回背包。

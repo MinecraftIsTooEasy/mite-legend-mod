@@ -1,7 +1,6 @@
 package cn.wensc.mitemod.legend.inventory.container;
 
 import cn.wensc.mitemod.legend.item.ItemBagua;
-import cn.wensc.mitemod.legend.item.ItemGem;
 import cn.wensc.mitemod.legend.register.LegendItems;
 import net.minecraft.IInventory;
 import net.minecraft.ItemStack;
@@ -9,7 +8,6 @@ import net.minecraft.Slot;
 
 public class SlotLegend extends Slot {
     public static final int TYPE_BAGUA = 0;
-    public static final int TYPE_GEM = 1;
     public static final int TYPE_SOUL_RING = 2;
     public static final int TYPE_DISABLED = -1;
 
@@ -34,7 +32,6 @@ public class SlotLegend extends Slot {
         return switch (type) {
             case TYPE_BAGUA -> stack.getItem() instanceof ItemBagua
                     && expectedMeta >= 0 && stack.getItemSubtype() == expectedMeta;
-            case TYPE_GEM -> stack.getItem() == LegendItems.gem;
             case TYPE_SOUL_RING -> stack.getItem() == LegendItems.soulRing;
             default -> false;
         };

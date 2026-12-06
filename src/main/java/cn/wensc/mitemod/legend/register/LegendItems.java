@@ -2,6 +2,7 @@ package cn.wensc.mitemod.legend.register;
 
 import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.block.LegendMaterials;
+import cn.wensc.mitemod.legend.item.ItemAlchemyPill;
 import cn.wensc.mitemod.legend.item.ItemBagua;
 import cn.wensc.mitemod.legend.item.ItemBaguaBox;
 import cn.wensc.mitemod.legend.item.ItemBurnSoulCore;
@@ -10,6 +11,7 @@ import cn.wensc.mitemod.legend.item.ItemCommonSoulIngot;
 import cn.wensc.mitemod.legend.item.ItemForgedSoulIngot;
 import cn.wensc.mitemod.legend.item.ItemGem;
 import cn.wensc.mitemod.legend.item.ItemRing;
+import cn.wensc.mitemod.legend.item.ItemRingBlade;
 import cn.wensc.mitemod.legend.item.ItemGemBox;
 import cn.wensc.mitemod.legend.item.ItemSoulCore;
 import cn.wensc.mitemod.legend.item.ItemSoulNugget;
@@ -17,15 +19,21 @@ import cn.wensc.mitemod.legend.item.ItemSoulRing;
 import cn.wensc.mitemod.legend.item.ItemSoulRingShard;
 import cn.wensc.mitemod.legend.item.ItemSoulSkillIcon;
 import cn.wensc.mitemod.legend.item.ItemSoulSkillBox;
+import cn.wensc.mitemod.legend.recipes.RecipeSoulRingUpgrade;
+import cn.wensc.mitemod.legend.recipes.RecipeSoulSkillBox;
 import moddedmite.rustedironcore.api.event.events.CraftingRecipeRegisterEvent;
 import net.minecraft.Block;
 import net.minecraft.Item;
 import net.minecraft.ItemStack;
 import net.minecraft.Material;
+import net.minecraft.Skill;
 import net.xiaoyu233.fml.reload.event.ItemRegistryEvent;
 import net.xiaoyu233.fml.reload.utils.IdUtil;
 
 public class LegendItems {
+    private static final int BLACKSMITHING_SKILLSET = skillBit(Skill.BLACKSMITHING);
+    private static final int FIGHTING_SKILLSET = skillBit(Skill.FIGHTING);
+
     public static final ItemSoulRingShard soulRingShard = new ItemSoulRingShard(IdUtil.getNextItemID());
     public static final ItemSoulRing soulRing = new ItemSoulRing(IdUtil.getNextItemID());
     public static final ItemSoulSkillBox soulSkillBox = new ItemSoulSkillBox(IdUtil.getNextItemID());
@@ -38,6 +46,7 @@ public class LegendItems {
     public static final ItemBaguaBox baguaBox = new ItemBaguaBox(IdUtil.getNextItemID());
     public static final ItemGemBox gemBox = new ItemGemBox(IdUtil.getNextItemID());
     public static final ItemGem gem = new ItemGem(IdUtil.getNextItemID());
+    public static final ItemAlchemyPill alchemyPill = new ItemAlchemyPill(IdUtil.getNextItemID());
     public static final ItemChalcedony chalcedony = new ItemChalcedony(IdUtil.getNextItemID());
     public static final ItemSoulCore soulCore = new ItemSoulCore(IdUtil.getNextItemID());
     public static final ItemBurnSoulCore burnSoulCore = new ItemBurnSoulCore(IdUtil.getNextItemID());
@@ -46,10 +55,18 @@ public class LegendItems {
     public static final ItemSoulNugget soulNugget = new ItemSoulNugget(IdUtil.getNextItemID());
     public static final ItemRing ring = new ItemRing(IdUtil.getNextItemID());
     public static final ItemSoulSkillIcon soulSkillIcon = new ItemSoulSkillIcon(IdUtil.getNextItemID());
+    public static final Material[] RING_BLADE_MATERIALS = {
+            Material.iron, Material.copper, Material.silver, Material.gold,
+            Material.mithril, Material.adamantium, Material.ancient_metal, LegendMaterials.SOUL
+    };
+    public static final ItemRingBlade[] RING_BLADES = new ItemRingBlade[RING_BLADE_MATERIALS.length];
 
     static {
         for (int i = 0; i < BAGUA.length; i++) {
             BAGUA[i] = new ItemBagua(IdUtil.getNextItemID(), BAGUA_MATERIALS[i], i, "bagua_" + BAGUA_TEXTURE_SUFFIX[i]);
+        }
+        for (int i = 0; i < RING_BLADES.length; i++) {
+            RING_BLADES[i] = new ItemRingBlade(IdUtil.getNextItemID(), RING_BLADE_MATERIALS[i], i);
         }
     }
 
@@ -63,6 +80,7 @@ public class LegendItems {
         register(event, "bagua/bagua_box_level1", "bagua_box", baguaBox);
         register(event, "gem_box", "gem_box", gemBox);
         register(event, "gem/EquipGem_1Phase_White", "gem_1Phase", gem);
+        register(event, "alchemy_pill", "alchemy_pill", alchemyPill);
         register(event, "item_chalcedony", "item_chalcedony", chalcedony);
         register(event, "soul_core", "soul_core", soulCore);
         register(event, "burn_soul_core", "burn_soul_core", burnSoulCore);
@@ -71,6 +89,10 @@ public class LegendItems {
         register(event, "nuggets/soul", "soulNugget", soulNugget);
         register(event, "ring", "ring", ring);
         register(event, "soulRing/soul_ring_0", "soul_skill_icon", soulSkillIcon);
+        for (int i = 0; i < RING_BLADES.length; i++) {
+            String metal = ItemRingBlade.METAL_NAMES[i];
+            register(event, "ring_blade_" + metal, "ring_blade_" + metal, RING_BLADES[i]);
+        }
     }
 
     private static void register(ItemRegistryEvent event, String texture, String name, Item item) {
@@ -78,31 +100,98 @@ public class LegendItems {
         item.setUnlocalizedName(name);
     }
 
+    private static int skillBit(Skill skill) {
+        for (int i = 0; i < Skill.list.length; i++) {
+            if (Skill.list[i] == skill) {
+                return 1 << i;
+            }
+        }
+        throw new IllegalStateException("Unknown skill: " + skill);
+    }
+
     private static void registerAltarSet(CraftingRecipeRegisterEvent event, int meta, Block metalBlock, Item ingot) {
         event.registerShapedRecipe(new ItemStack(LegendBlocks.soulRingFrame, 1, meta), true,
-                new Object[]{"***", "*#*", "***", '#', metalBlock, '*', Block.obsidian});
+                new Object[]{"***", "*#*", "***", '#', recipeStack(metalBlock, "altar.metalBlock"), '*', recipeStack(Block.obsidian, "obsidian")});
         event.registerShapedRecipe(new ItemStack(LegendBlocks.soulRingBase, 1, meta), true,
-                new Object[]{" # ", "***", '#', metalBlock, '*', Block.obsidian});
+                new Object[]{" # ", "***", '#', recipeStack(metalBlock, "altar.metalBlock"), '*', recipeStack(Block.obsidian, "obsidian")});
         event.registerShapelessRecipe(new ItemStack(LegendBlocks.levelSoulRingCore, 1, meta), true,
-                new Object[]{soulCore, ingot, Block.obsidian});
+                new Object[]{recipeStack(soulCore, "soulCore"), recipeStack(ingot, "altar.ingot"), recipeStack(Block.obsidian, "obsidian")});
         event.registerShapelessRecipe(new ItemStack(LegendBlocks.levelSoulRingGradeCore, 1, meta), true,
-                new Object[]{soulCore, ingot, Block.obsidianSingleSlab});
+                new Object[]{recipeStack(soulCore, "soulCore"), recipeStack(ingot, "altar.ingot"), recipeStack(Block.obsidianSingleSlab, "obsidianSingleSlab")});
+    }
+
+    private static ItemStack recipeStack(Object ingredient, String name) {
+        if (ingredient instanceof ItemStack) return ((ItemStack) ingredient).copy();
+        if (ingredient instanceof Item) return new ItemStack((Item) ingredient);
+        if (ingredient instanceof Block) return new ItemStack((Block) ingredient);
+        throw new IllegalStateException("Invalid recipe ingredient: " + name
+                + " (" + (ingredient == null ? "null" : ingredient.getClass().getName()) + ")");
     }
 
     public static void registerRecipes(CraftingRecipeRegisterEvent event) {
         event.registerShapelessRecipe(new ItemStack(soulIngot), true,
-                new Object[]{burnSoulCore, commonSoulIngot});
-        event.registerShapelessRecipe(new ItemStack(soulNugget, 9), true, new Object[]{soulIngot});
+                new Object[]{recipeStack(burnSoulCore, "burnSoulCore"), recipeStack(commonSoulIngot, "commonSoulIngot")});
+        event.registerShapelessRecipe(new ItemStack(soulNugget, 9), true,
+                new Object[]{recipeStack(soulIngot, "soulIngot")});
         event.registerShapelessRecipe(new ItemStack(soulIngot), true,
-                new Object[]{soulNugget, soulNugget, soulNugget, soulNugget, soulNugget, soulNugget, soulNugget, soulNugget, soulNugget});
-        event.registerShapelessRecipe(new ItemStack(soulIngot, 9), true, new Object[]{LegendBlocks.blockSoul});
+                new Object[]{recipeStack(soulNugget, "soulNugget"), recipeStack(soulNugget, "soulNugget"),
+                        recipeStack(soulNugget, "soulNugget"), recipeStack(soulNugget, "soulNugget"),
+                        recipeStack(soulNugget, "soulNugget"), recipeStack(soulNugget, "soulNugget"),
+                        recipeStack(soulNugget, "soulNugget"), recipeStack(soulNugget, "soulNugget"),
+                        recipeStack(soulNugget, "soulNugget")});
+        // 照搬 OLD RecipesIngots L28：锻魂块与 9 枚锻魂锭互转，均需铸造技能
+        event.registerShapedRecipe(new ItemStack(LegendBlocks.blockSoul), true,
+                new Object[]{"###", "###", "###", '#', recipeStack(soulIngot, "soulIngot")})
+                .skillSet(BLACKSMITHING_SKILLSET);
+        event.registerShapelessRecipe(new ItemStack(soulIngot, 9), true,
+                new Object[]{recipeStack(LegendBlocks.blockSoul, "blockSoul")}).skillSet(BLACKSMITHING_SKILLSET);
+
+        // 照搬 OLD RecipesMITE L64：锻魂砧
+        event.registerShapedRecipe(new ItemStack(LegendBlocks.anvilSoul), true,
+                new Object[]{"III", " i ", "iii", 'I', recipeStack(LegendBlocks.blockSoul, "blockSoul"),
+                        'i', recipeStack(soulIngot, "soulIngot")})
+                .skillSet(BLACKSMITHING_SKILLSET);
+
+        // 参考 MITE-ITE 振金工作台：锻魂工作台使用独立 blockID，不占用原版 workbench metadata
+        for (int meta = 0; meta < Block.planks.getNumSubBlocks(); meta++) {
+            event.registerShapedRecipe(new ItemStack(LegendBlocks.soulWorkbench), true,
+                    new Object[]{"IL", "s#", 'I', recipeStack(soulIngot, "soulIngot"),
+                            'L', recipeStack(Item.leather, "leather"),
+                            's', recipeStack(Item.stick, "stick"),
+                            '#', recipeStack(new ItemStack(Block.planks, 1, meta), "planks")});
+        }
+
+        // 照搬 OLD RecipesWeapons L41-48：8 种环刃
+        Item[] ringBladeIngots = {
+                Item.ingotIron, Item.ingotCopper, Item.ingotSilver, Item.ingotGold,
+                Item.ingotMithril, Item.ingotAdamantium, Item.ingotAncientMetal, soulIngot
+        };
+        Item[] ringBladeCenters = {
+                Item.emerald, Item.stick, Item.stick, Item.stick,
+                Item.diamond, Item.diamond, Item.diamond, burnSoulCore
+        };
+        for (int i = 0; i < RING_BLADES.length; i++) {
+            event.registerShapedRecipe(new ItemStack(RING_BLADES[i]), true,
+                    new Object[]{"###", "#X#", "###",
+                            '#', recipeStack(ringBladeIngots[i], "ringBladeIngot." + i),
+                            'X', recipeStack(ringBladeCenters[i], "ringBladeCenter." + i)})
+                    .skillSet(FIGHTING_SKILLSET);
+        }
 
         for (int tier = 0; tier < 8; tier++) {
             ItemStack shard = new ItemStack(soulRingShard, 1, tier);
             event.registerShapelessRecipe(new ItemStack(soulRing, 1, tier), true,
-                    new Object[]{shard, shard.copy(), shard.copy(), shard.copy()});
-            event.registerShapelessRecipe(new ItemStack(soulSkillBox, 1, tier), true,
-                    new Object[]{soulCore, new ItemStack(soulRing, 1, tier)}).difficulty(25);
+                    new Object[]{shard, shard.copy(), shard.copy(), shard.copy()}).difficulty(25);
+        }
+        // 照搬 OLD RecipesMITE L274-278：这两个配方需要读取魂环 NBT，不能用普通 shapeless 配方替代
+        event.getVanilla().add(new RecipeSoulRingUpgrade());
+        event.getVanilla().add(new RecipeSoulSkillBox());
+
+        // 照搬 OLD RecipesMITE L133-135：两个同阶保命符合成高一阶
+        for (int meta = 0; meta < alchemyPill.getNumSubtypes() - 1; meta++) {
+            ItemStack pill = new ItemStack(alchemyPill, 1, meta);
+            event.registerShapelessRecipe(new ItemStack(alchemyPill, 1, meta + 1), true,
+                    new Object[]{pill.copy(), pill.copy()});
         }
 
         // 照搬 OLD RecipesMITE L109-119（Block.wood 全 meta，9 条配方）

@@ -25,14 +25,14 @@ configurations {
     fml
     // 本项目源码只用 FML/RIC/EMI/Minecraft，全局排除 ManyLib 传递带入但用不到的其他 mod
     all {
-        exclude group: "com.github.MinecraftIsTooEasy", module: "ExtraGui"
+        //exclude group: "com.github.MinecraftIsTooEasy", module: "ExtraGui"
         exclude group: "com.github.MinecraftIsTooEasy", module: "ModernMITE"
         exclude group: "com.github.MinecraftIsTooEasy", module: "OMMC"
         exclude group: "com.github.MinecraftIsTooEasy", module: "Neodymium"
         exclude group: "com.github.MinecraftIsTooEasy", module: "FPSPlus"
-        exclude group: "com.github.MinecraftIsTooEasy", module: "ModMenu"
-        exclude group: "com.github.MinecraftIsTooEasy", module: "PinIn-Lib"
+        //exclude group: "com.github.MinecraftIsTooEasy", module: "PinIn-Lib"
         exclude group: "com.github.MinecraftIsTooEasy", module: "RustedIronCore"
+        exclude group: "com.github.MinecraftIsTooEasy", module: "NewShop"
     }
 }
 
@@ -43,11 +43,17 @@ dependencies {
     fml "com.github.MinecraftIsTooEasy:FishModLoader:3.4.3"
     implementation "com.github.MinecraftIsTooEasy:FishModLoader:3.4.3"
     implementation "com.github.MinecraftIsTooEasy:ManyLib:2.3.0"
-    implementation "org.moddedmite:rusted-iron-core:1.6.0"
+    implementation "org.moddedmite:rusted-iron-core:1.6.0.1"
 
     // MITE-ITE：兼容性测试用（编译可见、本地运行加载，不打包进 mod）
     compileOnly "org.moddedmite:MITE-ITE:2.0.31"
     localRuntime "org.moddedmite:MITE-ITE:2.0.31"
+
+    compileOnly "org.moddedmite:extreme:0.1.6.16"
+    localRuntime "org.moddedmite:extreme:0.1.6.16"
+
+    compileOnly "org.moddedmite:newshop:1.1.1"
+    localRuntime "org.moddedmite:newshop:1.1.1"
 
     compileOnly "com.github.MinecraftIsTooEasy:EMI:1.1.26"
 
@@ -95,6 +101,20 @@ jar {
     from("LICENSE") {
         rename { "${it}_${project.base.archivesName.get()}"}
     }
+}
+
+// 把所有运行时依赖 mod 连同本 mod 一起打进分发 zip（不合并单个 jar，各自保留元数据/mixin）
+tasks.register('modPackZip', Zip) {
+    dependsOn jar
+    archiveFileName = "mite-legend-modpack-${project.version}.zip"
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    from(tasks.named('jar').flatMap { it.archiveFile })
+    from(configurations.localRuntime) {
+        // localRuntime 经 loom 解析会把 RIC 降为 1.6.0，改用项目实际编译/运行的 1.6.0.1
+        exclude { it.name.startsWith('rusted-iron-core-') }
+    }
+    from(configurations.runtimeClasspath.filter { it.name.startsWith('rusted-iron-core-') })
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 tasks.named('runClient', JavaExec).configure { exec ->

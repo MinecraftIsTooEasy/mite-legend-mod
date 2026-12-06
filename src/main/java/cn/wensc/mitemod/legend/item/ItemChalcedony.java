@@ -13,5 +13,6 @@ public class ItemChalcedony extends Item {
         INSTANCE = this;
         this.setUnlocalizedName("chalcedony");
         this.setCreativeTab(LegendCreativeTabs.tabLegendItem);
+        this.setCraftingDifficultyAsComponent(25.0F);
     }
 }

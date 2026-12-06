@@ -11,6 +11,7 @@ public class ItemForgedSoulIngot extends Item {
         this.setUnlocalizedName("ingotSoul");
         this.setCreativeTab(LegendCreativeTabs.tabLegendItem);
         this.setMaxStackSize(8);
+        this.setCraftingDifficultyAsComponent(LegendMaterials.SOUL_DURABILITY * 100.0F);
         this.setXPReward(150);
     }
 }

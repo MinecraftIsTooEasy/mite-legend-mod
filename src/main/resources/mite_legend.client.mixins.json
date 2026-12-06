@@ -8,9 +8,14 @@
   "mixins": [
     "entity.ClientPlayerMixin",
     "render.RenderSoulRingMixin",
+    "render.InvisibleRenderMixin",
     "render.DamageMonitorRenderMixin",
     "render.ExtraInfoRenderMixin",
+    "client.NetClientHandlerGemBoxSoundMixin",
     "client.MinecraftWheelMixin",
+    "client.MinecraftRingBladeClickMixin",
+    "client.ClientPlayerSoulWorkbenchMixin",
+    "render.RenderManagerRingBladeMixin",
     "client.gui.PacketOpenWindowMixin",
     "client.gui.GuiIngameMixin"
   ],

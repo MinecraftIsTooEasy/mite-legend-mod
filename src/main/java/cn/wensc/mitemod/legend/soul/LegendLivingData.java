@@ -1,5 +1,6 @@
 package cn.wensc.mitemod.legend.soul;
 
+import cn.wensc.mitemod.legend.api.ILegendAttributes;
 import cn.wensc.mitemod.legend.api.ILegendMob;
 import cn.wensc.mitemod.legend.api.ILegendPlayer;
 import net.minecraft.EntityLiving;
@@ -37,6 +38,42 @@ public final class LegendLivingData {
         }
         final int g = grade;
         return tiers(entity).stream().filter(r -> r <= g).mapToInt(r -> r + 1).reduce(0, Integer::sum);
+    }
+
+    /** 照搬 OLD EntityLivingBase.isShowExtraInfo L3910-3912：魂环/格挡/闪避/阶段/魂阶任一成立即显示。 */
+    public static boolean isShowExtraInfo(EntityLivingBase entity) {
+        ILegendAttributes attrs = (ILegendAttributes) entity;
+        if (!tiers(entity).isEmpty() || attrs.getParry() > 0 || attrs.getDodge() > 0) return true;
+        if (entity instanceof ILegendPlayer) {
+            ILegendPlayer p = (ILegendPlayer) entity;
+            return p.getLegendStage() > 0 || p.getLegendSoulGrade() > 0;
+        }
+        if (entity instanceof ILegendMob) {
+            ILegendMob m = (ILegendMob) entity;
+            return m.getLegendStage() > 0 || m.getLegendSoulGrade() > 0;
+        }
+        return false;
+    }
+
+    /** 照搬 OLD EntityLivingBase.getMaxSoulRing：取魂环列表中的最大阶。 */
+    public static int getMaxSoulRing(EntityLivingBase entity) {
+        int max = -1;
+        for (int tier : tiers(entity)) {
+            if (tier > max) max = tier;
+        }
+        return max;
+    }
+
+    /** 照搬 OLD EntityLivingBase.getSoulRingHealthRateSum L1409-1416。 */
+    public static int getSoulRingHealthRateSum(EntityLivingBase entity) {
+        byte grade = 0;
+        if (entity instanceof ILegendPlayer) {
+            grade = ((ILegendPlayer) entity).getLegendSoulGrade();
+        } else if (entity instanceof ILegendMob) {
+            grade = ((ILegendMob) entity).getLegendSoulGrade();
+        }
+        final int g = grade;
+        return tiers(entity).stream().filter(r -> r <= g).mapToInt(r -> 2 + r * 4).reduce(0, Integer::sum);
     }
 
     public static void clearTargetOf(EntityLivingBase entity, EntityLivingBase victim) {

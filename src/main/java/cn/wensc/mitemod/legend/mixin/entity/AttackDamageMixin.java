@@ -1,8 +1,13 @@
 package cn.wensc.mitemod.legend.mixin.entity;
 
 import cn.wensc.mitemod.legend.api.ILegendAttributes;
+import cn.wensc.mitemod.legend.api.ILegendPlayer;
+import cn.wensc.mitemod.legend.inventory.LegendStorage;
 import cn.wensc.mitemod.legend.network.LegendNetwork;
 import cn.wensc.mitemod.legend.network.PacketDamageMonitor;
+import cn.wensc.mitemod.legend.network.S2CAttributes;
+import cn.wensc.mitemod.legend.register.LegendItems;
+import cn.wensc.mitemod.legend.sound.LegendSounds;
 import cn.wensc.mitemod.legend.soul.LegendLivingData;
 import net.minecraft.Damage;
 import net.minecraft.Entity;
@@ -11,6 +16,7 @@ import net.minecraft.EntityLivingBase;
 import net.minecraft.EntityMob;
 import net.minecraft.EntityPlayer;
 import net.minecraft.EntityWither;
+import net.minecraft.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -28,7 +34,13 @@ public abstract class AttackDamageMixin {
     @Inject(method = "attackEntityFrom", at = @At("HEAD"))
     private void legend$modifyDamage(Damage damage, CallbackInfoReturnable cir) {
         EntityLivingBase self = (EntityLivingBase) (Object) this;
+        legend$damageMonitorType = 0;
         if (damage == null || damage.isNil()) return;
+        if (self instanceof ILegendPlayer && ((ILegendPlayer) self).getPillInvincibleTicks() > 0) {
+            // 当前环境无 OLD Potion.invincible，用同语义计时器实现保命符的无敌 200 tick
+            damage.setNil();
+            return;
+        }
         Entity source = damage.getSource().getResponsibleEntity();
         if (!(source instanceof EntityLivingBase)) return;
         EntityLivingBase target = (EntityLivingBase) source;
@@ -39,17 +51,18 @@ public abstract class AttackDamageMixin {
         // 被闪避
         if (selfAttr.getDodge() > 0 && rand.nextFloat() > (float) (foeAttr.getAccuracy() - selfAttr.getDodge()) / (float) selfAttr.getDodge()) {
             if (!LegendLivingData.tiers(self).isEmpty()) {
+                LegendSounds.DODGE.play(self.worldObj, self.posX, self.posY, self.posZ, 1.0F, 1.0F);
                 legend$sendMonitor(self, (byte) -1, 0f);
                 damage.setNil();
                 return;
             } else if (rand.nextFloat() > 0.5F) {
+                LegendSounds.DODGE.play(self.worldObj, self.posX, self.posY, self.posZ, 1.0F, 1.0F);
                 legend$sendMonitor(self, (byte) -1, 0f);
                 damage.setNil();
                 return;
             }
         }
 
-        legend$damageMonitorType = 0;
         // 功力
         damage.setAmount(foeAttr.getCurrentRawDamage() / 20 * foeAttr.getDamagePower() * 0.025F + damage.getAmount());
 
@@ -62,6 +75,7 @@ public abstract class AttackDamageMixin {
         // 被格挡，减少50%伤害
         if (selfAttr.getParry() > 0 && rand.nextFloat() > (float) (foeAttr.getPuncture() - selfAttr.getParry()) / (float) selfAttr.getParry()) {
             legend$damageMonitorType = legend$damageMonitorType == 1 ? (byte) 3 : (byte) 2;
+            LegendSounds.PARRY.play(self.worldObj, self.posX, self.posY, self.posZ, 1.0F, 1.0F);
             damage.setAmount(damage.getAmount() * 0.5F < 1F ? 1F : damage.getAmount() * 0.5F);
         }
 
@@ -83,6 +97,30 @@ public abstract class AttackDamageMixin {
         }
     }
 
+    /**
+     * 照搬 OLD EntityLivingBase.attackEntityFrom L1693-1709：致死伤害已判定但尚未 onDeath 时，
+     * 消耗槽 9 的保命符，回满血、短暂无敌，并撤销本次伤害结果。
+     */
+    @Inject(method = "attackEntityFrom",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/EntityLivingBase;onDeath(Lnet/minecraft/DamageSource;)V", shift = At.Shift.BEFORE),
+            cancellable = true)
+    private void legend$saveByAlchemyPill(Damage damage, CallbackInfoReturnable cir) {
+        EntityLivingBase self = (EntityLivingBase) (Object) this;
+        if (!(self instanceof EntityPlayer)) return;
+        if (self.worldObj == null || self.worldObj.isRemote) return;
+        ILegendPlayer player = (ILegendPlayer) self;
+        ItemStack pill = player.getLegendProperties().getStackInSlot(LegendStorage.PILL_SLOT);
+        if (pill == null || pill.getItem() != LegendItems.alchemyPill) return;
+
+        player.setPillCooldownTime(LegendItems.alchemyPill.calcCooldownTime(pill));
+        player.setPillInvincibleTicks(200);
+        self.setHealth(self.getMaxHealth());
+        player.getLegendProperties().setInventorySlotContents(LegendStorage.PILL_SLOT, null);
+        LegendSounds.USE_PILL.play(self.worldObj, self.posX, self.posY, self.posZ, 0.8F, 1.0F);
+        LegendNetwork.sendToAllPlayers(new S2CAttributes((EntityPlayer) self));
+        cir.setReturnValue(null);
+    }
+
     @Inject(method = "attackEntityFrom", at = @At("RETURN"))
     private void legend$sendDamageMonitor(Damage damage, CallbackInfoReturnable cir) {
         EntityLivingBase self = (EntityLivingBase) (Object) this;
@@ -99,7 +137,7 @@ public abstract class AttackDamageMixin {
         if (entity.worldObj == null || entity.worldObj.isRemote) return;
         net.minecraft.WorldServer ws = entity.worldObj.getAsWorldServer();
         if (ws != null) {
-            ws.sendPacketToAllPlayersTrackingEntity(entity, new PacketDamageMonitor(entity.entityId, type, amount).toVanilla());
+            ws.sendPacketToAllAssociatedPlayers(entity, new PacketDamageMonitor(entity.entityId, type, amount).toVanilla());
         }
     }
 }

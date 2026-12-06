@@ -4,6 +4,7 @@ import cn.wensc.mitemod.legend.api.ILegendLiving;
 import cn.wensc.mitemod.legend.utils.DamageMonitorAtom;
 import net.minecraft.EntityLivingBase;
 import net.minecraft.FontRenderer;
+import net.minecraft.Minecraft;
 import net.minecraft.RenderManager;
 import net.minecraft.RendererLivingEntity;
 import org.lwjgl.opengl.GL11;
@@ -21,6 +22,9 @@ public abstract class DamageMonitorRenderMixin {
     @Inject(method = "doRenderLiving", at = @At("RETURN"))
     private void legend$renderDamageMonitor(EntityLivingBase entity, double x, double y, double z,
                                             float entityYaw, float partialTicks, CallbackInfo ci) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (entity.isInvisibleToPlayer(mc.thePlayer)) return;
+        if (entity == mc.thePlayer) return;
         RendererLivingEntity renderer = (RendererLivingEntity) (Object) this;
         List<DamageMonitorAtom> monitor = ((ILegendLiving) entity).getDamageMonitor();
         if (monitor == null || monitor.isEmpty()) return;

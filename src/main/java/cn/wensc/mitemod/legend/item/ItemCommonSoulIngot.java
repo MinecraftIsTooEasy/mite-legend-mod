@@ -11,6 +11,7 @@ public class ItemCommonSoulIngot extends Item {
         this.setUnlocalizedName("ingotCommonSoul");
         this.setCreativeTab(LegendCreativeTabs.tabLegendItem);
         this.setMaxStackSize(8);
+        this.setCraftingDifficultyAsComponent(25.0F);
         this.setXPReward(150);
     }
 }

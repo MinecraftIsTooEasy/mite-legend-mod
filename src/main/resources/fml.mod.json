@@ -8,6 +8,9 @@
     "wensc"
   ],
   "license": "Copyright (c) wensc. All rights reserved. See LICENSE for terms.",
+  "contact": {
+    "homepage": "https://www.wensc.cn"
+  },
   "environment": "*",
   "icon": "assets/mite_legend/textures/icon.png",
   "depends": {

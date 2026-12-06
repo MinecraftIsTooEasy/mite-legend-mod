@@ -1,0 +1,46 @@
+{
+  "use_pill": {
+    "sounds": [
+      {
+        "name": "mite_legend:use_pill",
+        "type": "file",
+        "weight": 1,
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gembox_open": {
+    "sounds": [
+      {
+        "name": "mite_legend:gembox_open",
+        "type": "file",
+        "weight": 1,
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "damage.parry": {
+    "sounds": [
+      {
+        "name": "mite_legend:damage/parry",
+        "type": "file",
+        "weight": 1,
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "damage.dodge": {
+    "sounds": [
+      {
+        "name": "mite_legend:damage/dodge",
+        "type": "file",
+        "weight": 1,
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  }
+}

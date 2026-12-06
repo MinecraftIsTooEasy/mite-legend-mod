@@ -4,21 +4,29 @@ import cn.wensc.mitemod.legend.api.ILegendAttributes;
 import cn.wensc.mitemod.legend.api.ILegendLiving;
 import cn.wensc.mitemod.legend.api.ILegendMob;
 import cn.wensc.mitemod.legend.api.ILegendPlayer;
+import cn.wensc.mitemod.legend.register.LegendItems;
 import cn.wensc.mitemod.legend.soul.EnumProperties;
+import cn.wensc.mitemod.legend.soul.EnumSoulRing;
+import cn.wensc.mitemod.legend.soul.LegendLivingData;
+import cn.wensc.mitemod.legend.soul.LegendMobRings;
 import cn.wensc.mitemod.legend.utils.DamageMonitorAtom;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.DamageSource;
 import net.minecraft.Entity;
 import net.minecraft.EntityLivingBase;
+import net.minecraft.EntityMob;
 import net.minecraft.ItemStack;
 import net.minecraft.NBTTagCompound;
 import net.minecraft.NBTTagList;
 import net.minecraft.World;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityLivingBase.class)
@@ -40,6 +48,9 @@ public abstract class EntityLivingBaseMixin extends Entity implements ILegendAtt
     @Unique public int critDamage;
     @Unique public int crit;
     @Unique public int damagePower;
+    @Unique public boolean legend$forceSpawn;
+
+    @Shadow protected int recentlyHit;
 
     @Override
     public int getPropertiesRingLevel() {
@@ -176,6 +187,7 @@ public abstract class EntityLivingBaseMixin extends Entity implements ILegendAtt
         compound.setInteger("Dodge", this.dodge);
         compound.setInteger("Accuracy", this.accuracy);
         compound.setFloat("GemDamage", this.gemDamage);
+        compound.setBoolean("isForceSpawn", this.legend$forceSpawn);
     }
 
     @Inject(method = "readEntityFromNBT", at = @At("RETURN"))
@@ -192,13 +204,66 @@ public abstract class EntityLivingBaseMixin extends Entity implements ILegendAtt
             if (compound.hasKey("Stage")) player.setLegendStage(compound.getByte("Stage"));
             if (compound.hasKey("SoulGrade")) player.setLegendSoulGrade(compound.getByte("SoulGrade"));
         }
+        boolean hasDodge = compound.hasKey("Dodge");
         if (compound.hasKey("DamagePower")) this.damagePower = compound.getInteger("DamagePower");
         if (compound.hasKey("Crit")) this.crit = compound.getInteger("Crit");
         if (compound.hasKey("CritDamage")) this.critDamage = compound.getInteger("CritDamage");
         if (compound.hasKey("Parry")) this.parry = compound.getInteger("Parry");
         if (compound.hasKey("Puncture")) this.puncher = compound.getInteger("Puncture");
-        if (compound.hasKey("Dodge")) this.dodge = compound.getInteger("Dodge");
+        if (hasDodge) this.dodge = compound.getInteger("Dodge");
         if (compound.hasKey("Accuracy")) this.accuracy = compound.getInteger("Accuracy");
         if (compound.hasKey("GemDamage")) this.gemDamage = compound.getFloat("GemDamage");
+        if (compound.hasKey("isForceSpawn")) this.legend$forceSpawn = compound.getBoolean("isForceSpawn");
+
+        if (!hasDodge && self instanceof ILegendMob && worldObj != null && !worldObj.isRemote) {
+            LegendMobRings.applyLoadedAttributes((EntityLivingBase) (Object) this);
+        }
+    }
+
+    @Redirect(method = "onDeathUpdate", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/EntityLivingBase;getExperienceValue()I"))
+    private int legend$modifyDeathExperience(EntityLivingBase instance) {
+        int exp = instance.getExperienceValue();
+        if (instance instanceof EntityMob && !legend$forceSpawn) {
+            exp += LegendLivingData.getSoulRingRateSum(instance) * 50;
+        }
+        return exp;
+    }
+
+    @Inject(method = "onDeath", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/EntityLivingBase;dropFewItems(ZLnet/minecraft/DamageSource;)V",
+            shift = At.Shift.AFTER))
+    private void legend$dropLegendLoot(DamageSource source, CallbackInfo ci) {
+        EntityLivingBase self = (EntityLivingBase) (Object) this;
+        if (self.worldObj == null || self.worldObj.isRemote) return;
+        if (!self.worldObj.getGameRules().getGameRuleBooleanValue("doMobLoot")) return;
+        if (!(self instanceof EntityMob) || this.recentlyHit <= 0) return;
+
+        int rate = LegendLivingData.getSoulRingRateSum(self);
+        if (self.rand.nextFloat() < 0.2F
+                + (LegendLivingData.isShowExtraInfo(self) ? 0.1F : 0F)
+                + rate * 0.1F) {
+            self.dropItemStack(new ItemStack(LegendItems.gemBox, 1));
+        }
+
+        if (legend$forceSpawn) return;
+
+        List<Integer> tiers = LegendLivingData.tiers(self);
+        if (tiers.isEmpty()) return;
+
+        // OLD 使用 Enchantment.soulCoreGain 提升魂核掉率；当前映射环境无该附魔，因此加成为 0
+        float enchantRate = 0.0F;
+        if (self.rand.nextFloat() < 0.2F + enchantRate + rate * 0.05F) {
+            self.dropItemStack(new ItemStack(LegendItems.soulCore, 1));
+        }
+
+        int maxSoulRing = LegendLivingData.getMaxSoulRing(self);
+        float rate1 = (10F - maxSoulRing) / 10F;
+        float rate2 = rate / 200F;
+        if (maxSoulRing == EnumSoulRing.TenmillionsRing.ordinal()) {
+            self.dropItemStack(new ItemStack(LegendItems.soulRingShard, 4, maxSoulRing));
+        } else if (self.rand.nextFloat() < rate1 + rate2) {
+            self.dropItemStack(new ItemStack(LegendItems.soulRingShard, 1, maxSoulRing));
+        }
     }
 }
