@@ -49,6 +49,10 @@ dependencies {
     compileOnly "org.moddedmite:MITE-ITE:2.0.31"
     localRuntime "org.moddedmite:MITE-ITE:2.0.31"
 
+    // MITE-Child：兼容性测试用（本地 mavenLocal，来自 E:\projects\mite-child main 分支）
+    compileOnly "com.github.MinecraftIsTooEasy:Child-FML3:1.0.1"
+    localRuntime "com.github.MinecraftIsTooEasy:Child-FML3:1.0.1"
+
     compileOnly "org.moddedmite:extreme:0.1.6.16"
     localRuntime "org.moddedmite:extreme:0.1.6.16"
 

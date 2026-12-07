@@ -26,8 +26,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityLivingBase.class)
 public abstract class EntityLivingBaseMixin extends Entity implements ILegendAttributes, ILegendLiving {
@@ -220,14 +220,14 @@ public abstract class EntityLivingBaseMixin extends Entity implements ILegendAtt
         }
     }
 
-    @Redirect(method = "onDeathUpdate", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/EntityLivingBase;getExperienceValue()I"))
-    private int legend$modifyDeathExperience(EntityLivingBase instance) {
-        int exp = instance.getExperienceValue();
-        if (instance instanceof EntityMob && !legend$forceSpawn) {
-            exp += LegendLivingData.getSoulRingRateSum(instance) * 50;
+    // 改为注入 getExperienceValue 本身的 RETURN，避让 exp_baubles 对 onDeathUpdate 内调用的 @Redirect（同点冲突会被跳过）。
+    // 我们在方法层加魂环经验，对方在调用处再加它的，两者叠加、互不冲突。
+    @Inject(method = "getExperienceValue", at = @At("RETURN"), cancellable = true)
+    private void legend$modifyDeathExperience(CallbackInfoReturnable<Integer> cir) {
+        EntityLivingBase self = (EntityLivingBase) (Object) this;
+        if (self instanceof EntityMob && !legend$forceSpawn) {
+            cir.setReturnValue(cir.getReturnValue() + LegendLivingData.getSoulRingRateSum(self) * 50);
         }
-        return exp;
     }
 
     @Inject(method = "onDeath", at = @At(value = "INVOKE",

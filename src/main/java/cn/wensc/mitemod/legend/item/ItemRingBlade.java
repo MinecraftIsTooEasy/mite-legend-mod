@@ -15,6 +15,8 @@ public class ItemRingBlade extends ItemSword {
     public static final String[] METAL_NAMES = {
             "iron", "copper", "silver", "gold", "mithril", "adamantium", "ancient_metal", "soul"
     };
+    // 照搬 OLD EnumEquipmentMaterial 的 enchantability（NEW 的 Material 未设该值，默认 0 导致无法附魔）
+    private static final int[] ENCHANTABILITY = {40, 30, 30, 30, 80, 100, 60, 120};
 
     private final int materialIndex;
 
@@ -40,6 +42,12 @@ public class ItemRingBlade extends ItemSword {
     @Override
     public String getToolType() {
         return "ring_blade";
+    }
+
+    @Override
+    public int getItemEnchantability() {
+        int i = Math.max(0, Math.min(materialIndex, ENCHANTABILITY.length - 1));
+        return ENCHANTABILITY[i];
     }
 
     @Override
