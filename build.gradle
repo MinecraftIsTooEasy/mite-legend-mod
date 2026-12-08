@@ -15,6 +15,11 @@ base {
 repositories {
     mavenCentral()
     mavenLocal()
+    // RIC 1.6.2 / Child-FML3 1.0.2 / ExtraGui 1.3.8 / useful-set 0.1.0 由本地源码构建发布，远端仓库缺失对应版本
+    maven {
+        name = "RICWorkspace"
+        url = uri("${rootProject.projectDir}/build/ric-maven")
+    }
     maven {
         name = "ModdedMITE"
         url = uri("https://maven.limingzxc.top/repository/maven-public/")
@@ -40,7 +45,7 @@ dependencies {
     fml "com.github.MinecraftIsTooEasy:FishModLoader:3.4.3"
     implementation "com.github.MinecraftIsTooEasy:FishModLoader:3.4.3"
     implementation "com.github.MinecraftIsTooEasy:ManyLib:2.3.0"
-    implementation "org.moddedmite:rusted-iron-core:1.6.1"
+    implementation "org.moddedmite:rusted-iron-core:1.6.2"
 
     // 含有import进行联动调用
     compileOnly "org.moddedmite:MITE-ITE:2.0.31"
@@ -58,6 +63,9 @@ dependencies {
 
     localRuntime "com.github.MinecraftIsTooEasy:FastUtil:8.5.12"
     localRuntime "com.github.MinecraftIsTooEasy:Gson:2.10.1"
+
+    // useful-set 0.1.0 远端未发布，由 build/useful-set 最新源码本地构建
+    localRuntime "org.moddedmite:useful-set:0.1.0"
 }
 
 def fmlResolvedFile = configurations.fml.files.iterator().next()
@@ -108,7 +116,7 @@ tasks.register('modPackZip', Zip) {
     destinationDirectory = layout.buildDirectory.dir('libs')
     from(tasks.named('jar').flatMap { it.archiveFile })
     from(configurations.localRuntime) {
-        // RIC 版本由 runtimeClasspath 统一解析（当前 1.6.1），不从 localRuntime 取旧版
+        // RIC 版本由 runtimeClasspath 统一解析（当前本地源码构建的 1.6.2），不从 localRuntime 取旧版
         exclude { it.name.startsWith('rusted-iron-core-') }
         // 这些是库/FML 本体，modpack 里由整合包统一提供，不重复打包
         exclude { it.name.startsWith('FastUtil-') || it.name.startsWith('fastutil-') }
@@ -117,7 +125,6 @@ tasks.register('modPackZip', Zip) {
         exclude { it.name.startsWith('Gson-') || it.name.startsWith('gson-') }
         exclude { it.name.startsWith('fabric-loader-') }
         exclude { it.name.startsWith('brigadier-') }
-        exclude { it.name.startsWith('Conditional-Mixin-') }
         exclude { it.name.startsWith('MixinConflictHelper-') }
     }
     from(configurations.runtimeClasspath.filter { it.name.startsWith('rusted-iron-core-') })

@@ -42,26 +42,52 @@ public final class LegendMobRings {
             Dimension dimension = Dimension.fromWorld(entity.worldObj);
             long coord = coordinateFactor(entity, dimension);
             int difficulty = LegendConfig.difficulty();
-            for (int tier = EnumSoulRing.values().length - 1; tier >= 0; tier--) {
-                if (coord < EnumSoulRing.get(tier).year) continue;
-                int maxAdd;
-                if (dimension == Dimension.END) {
-                    maxAdd = MAX_RINGS;
-                } else if (difficulty == 3) {
-                    maxAdd = MAX_RINGS;
-                } else if (dimension == Dimension.NETHER) {
-                    maxAdd = difficulty == 1 ? tier + 1 : tier + 4;
-                } else if (dimension == Dimension.UNDERWORLD) {
-                    maxAdd = difficulty == 1 ? tier : tier + 3;
-                } else {
-                    maxAdd = difficulty == 1 ? Math.min(3, tier) : tier + 3;
-                }
-                if (random.nextInt(20 - tier) == 0) {
-                    int count = Math.min(Math.max(random.nextInt(Math.max(maxAdd, 1)), 1), EnumSoulRing.values().length);
-                    for (int j = 0; j < count; j++) {
-                        if (random.nextFloat() <= 0.8F) {
-                            int maxSoulRing = dimension == Dimension.OVERWORLD ? Math.min(3, tier) : tier;
-                            addRing(tiers, maxSoulRing, random);
+            // 严格照搬 OLD EntityLivingBase.dependsOnDistanceGenerateSoulRing L2520-2568：
+            // maxAddTimes 是跨档位递增的累计上限，不是每档重算；各难度/维度的阈值也一致。
+            if (difficulty != 1 || dimension != Dimension.OVERWORLD || coord >= 1000) {
+                int maxAddTimes = 1;
+                for (int tier = EnumSoulRing.values().length - 1; tier >= 0; tier--) {
+                    if (coord < EnumSoulRing.get(tier).year) continue;
+                    if (dimension == Dimension.OVERWORLD) {
+                        if (tier > maxAddTimes) {
+                            if (difficulty == 1) {
+                                maxAddTimes = tier;
+                            } else if (difficulty == 2) {
+                                maxAddTimes = tier + 3;
+                            } else {
+                                maxAddTimes = MAX_RINGS;
+                            }
+                        }
+                    } else if (dimension == Dimension.UNDERWORLD) {
+                        if ((tier + 3) > maxAddTimes) {
+                            if (difficulty == 1) {
+                                maxAddTimes = tier;
+                            } else if (difficulty == 2) {
+                                maxAddTimes = tier + 3;
+                            } else {
+                                maxAddTimes = MAX_RINGS;
+                            }
+                        }
+                    } else if (dimension == Dimension.NETHER) {
+                        if ((tier + 4) > maxAddTimes) {
+                            if (difficulty == 1) {
+                                maxAddTimes = tier + 1;
+                            } else if (difficulty == 2) {
+                                maxAddTimes = tier + 4;
+                            } else {
+                                maxAddTimes = MAX_RINGS;
+                            }
+                        }
+                    } else {
+                        maxAddTimes = EnumSoulRing.values().length;
+                    }
+                    if (random.nextInt(20 - tier) == 0) {
+                        int count = Math.min(Math.max(random.nextInt(Math.max(maxAddTimes, 1)), 1), EnumSoulRing.values().length);
+                        for (int j = 0; j < count; j++) {
+                            if (random.nextFloat() <= 0.8F) {
+                                int maxSoulRing = dimension == Dimension.OVERWORLD ? Math.min(3, tier) : tier;
+                                addRing(tiers, maxSoulRing, random);
+                            }
                         }
                     }
                 }
@@ -186,8 +212,9 @@ public final class LegendMobRings {
         if (dimension == Dimension.UNDERWORLD) return max * 10;
         if (dimension == Dimension.NETHER) return max * 20;
         if (dimension == Dimension.END) return max * 1000000;
-        if (dimension != Dimension.OVERWORLD && dimension != null) return max * 100;
-        return max;
+        if (dimension == Dimension.OVERWORLD) return max;
+        // OLD 对未注册维度保持 maxCoord=0，等价于不生成魂环
+        return 0;
     }
 
     public static boolean castFirstReady(EntityMob caster, EntityLivingBase target) {

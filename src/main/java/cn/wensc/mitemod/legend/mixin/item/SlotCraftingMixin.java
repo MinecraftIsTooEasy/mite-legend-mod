@@ -1,6 +1,7 @@
 package cn.wensc.mitemod.legend.mixin.item;
 
 import cn.wensc.mitemod.legend.item.ItemBagua;
+import cn.wensc.mitemod.legend.item.ItemSoulRing;
 import net.minecraft.IInventory;
 import net.minecraft.ItemStack;
 import net.minecraft.NBTTagCompound;
@@ -24,11 +25,16 @@ public abstract class SlotCraftingMixin extends Slot {
         super(inventory, index, x, y);
     }
 
-    // RIC 的 SlotCrafting.onPickupFromSlot 调用的是单参数 onCrafting(ItemStack)，与源码一致；
-    // 之前注入双参数重载导致合并逻辑从未执行。
+    // RIC 1.6.2 用 @Overwrite 替换了 onPickupFromSlot，不能再用 Redirect 拦那次入背包调用。
+    // 它在入背包前仍会调用单参数 onCrafting(ItemStack)，因此在这里初始化魂环技能；
+    // rollRandomRingSkill 每次都会重随机，批量合成不会共用同一技能，升级产物则自动沿用原技能。
     @Inject(method = "onCrafting(Lnet/minecraft/ItemStack;)V", at = @At("RETURN"))
-    private void legend$mergeBagua(ItemStack result, CallbackInfo ci) {
-        if (result == null || !(result.getItem() instanceof ItemBagua)) return;
+    private void legend$onCrafted(ItemStack result, CallbackInfo ci) {
+        if (result == null) return;
+        if (result.getItem() instanceof ItemSoulRing) {
+            ItemSoulRing.rollRandomRingSkill(result);
+        }
+        if (!(result.getItem() instanceof ItemBagua)) return;
         NBTTagCompound first = null;
         int max = ((ItemBagua) result.getItem()).getMaxProperties();
         for (int i = 0; i < craftMatrix.getSizeInventory(); i++) {
