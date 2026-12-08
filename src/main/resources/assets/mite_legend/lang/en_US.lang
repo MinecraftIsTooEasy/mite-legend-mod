@@ -1,5 +1,6 @@
 itemGroup.miteLegendBlock=MITE Legend Blocks
 itemGroup.miteLegendItem=MITE Legend Items
+key.category.mite_legend.general=MITE Legend
 
 item.soul_ring.name=Soul Ring
 item.soul_ring_shard.name=Soul Ring Shard
@@ -30,8 +31,8 @@ skill.5=Rage
 skill.6=Slowdown
 skill.7=Invisibility
 
-key.mite_legend.properties=Open Properties (P)
-key.mite_legend.skill=Cast Soul Skill (F)
+key.mite_legend.properties=Open Properties
+key.mite_legend.skill=Cast Soul Skill
 
 gui.mite_legend.properties=Soul Ring Properties
 gui.mite_legend.bagua=Bagua

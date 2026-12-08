@@ -1,5 +1,6 @@
 itemGroup.miteLegendBlock=传说方块
 itemGroup.miteLegendItem=传说物品
+key.category.mite_legend.general=MITE 传说
 
 item.soul_ring.name=魂环
 item.soul_ring_shard.name=魂环碎片
@@ -30,8 +31,8 @@ skill.5=亢奋
 skill.6=迟缓
 skill.7=隐身
 
-key.mite_legend.properties=打开属性栏(P)
-key.mite_legend.skill=释放魂环技能(F)
+key.mite_legend.properties=打开属性栏
+key.mite_legend.skill=释放魂环技能
 
 gui.mite_legend.properties=魂环属性
 gui.mite_legend.bagua=八卦
