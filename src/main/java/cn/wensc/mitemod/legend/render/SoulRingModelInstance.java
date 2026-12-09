@@ -25,13 +25,38 @@ final class SoulRingModelInstance {
     SoulRingModelInstance(SoulRingStoneModel kind, BlockbenchModel model) {
         this.kind = kind;
         this.model = model;
-        this.textures = BlockbenchModels.INSTANCE.textures(model);
+        this.textures = BlockbenchModels.INSTANCE.staticAtlasTextures(model);
         for (int tier = 0; tier < this.tiers.length; tier++)
             this.tiers[tier] = new SoulRingTierAppearance(model, tier);
         if (!kind.isAnimated()) this.pose = model.bindPose();
     }
 
     void render(int metadata, double seconds, int packedLight) {
+        updatePose(seconds);
+        BlockbenchModelRenderer.render(
+                this.model,
+                this.pose,
+                this.textures,
+                JsonModelRenderType.CUTOUT_MIPPED_ALL,
+                packedLight,
+                tint -> 0xFFFFFF,
+                this.tiers[Math.max(0, Math.min(6, metadata))]);
+    }
+
+    void renderBlock(int metadata, double seconds, int packedLight, double x, double y, double z) {
+        updatePose(seconds);
+        BlockbenchModelRenderer.renderBlock(
+                this.model,
+                this.pose,
+                this.textures,
+                JsonModelRenderType.CUTOUT_MIPPED_ALL,
+                packedLight,
+                tint -> 0xFFFFFF,
+                this.tiers[Math.max(0, Math.min(6, metadata))],
+                x, y, z);
+    }
+
+    private void updatePose(double seconds) {
         if (this.kind.isAnimated() && this.poseTime != seconds) {
             // The supplied animations contain numeric rotation keys only, without timeline effects.
             this.pose =
@@ -42,13 +67,5 @@ final class SoulRingModelInstance {
                             BlockbenchExpressionEvaluator.NUMBERS);
             this.poseTime = seconds;
         }
-        BlockbenchModelRenderer.render(
-                this.model,
-                this.pose,
-                this.textures,
-                JsonModelRenderType.CUTOUT_MIPPED_ALL,
-                packedLight,
-                tint -> 0xFFFFFF,
-                this.tiers[Math.max(0, Math.min(6, metadata))]);
     }
 }

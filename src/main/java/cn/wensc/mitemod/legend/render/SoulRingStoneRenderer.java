@@ -2,13 +2,14 @@ package cn.wensc.mitemod.legend.render;
 
 import cn.wensc.mitemod.legend.block.BlockSoulRingStone;
 
+import moddedmite.rustedironcore.api.model.blockbench.BatchedBlockEntityRenderer;
+
 import net.minecraft.TileEntity;
 import net.minecraft.TileEntitySpecialRenderer;
 import net.minecraft.World;
 
-import org.lwjgl.opengl.GL11;
-
-public class SoulRingStoneRenderer extends TileEntitySpecialRenderer {
+public class SoulRingStoneRenderer extends TileEntitySpecialRenderer
+        implements BatchedBlockEntityRenderer {
 
     @Override
     public void renderTileEntityAt(
@@ -17,21 +18,12 @@ public class SoulRingStoneRenderer extends TileEntitySpecialRenderer {
         World world = tile.getWorldObj();
         if (world == null) return;
         int light = block.getMixedBrightnessForBlock(world, tile.xCoord, tile.yCoord, tile.zCoord);
-        GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
-        GL11.glPushMatrix();
-        try {
-            // Source element coordinates already occupy [0,16] around this block's origin.
-            GL11.glTranslated(x, y, z);
-            GL11.glColor4f(1, 1, 1, 1);
-            LegendSoulRingModels.INSTANCE.render(
-                    block.model(),
-                    tile.getBlockMetadata(),
-                    LegendSoulRingModels.animationSeconds(world, partialTicks),
-                    light);
-        } finally {
-            GL11.glPopMatrix();
-            GL11.glPopAttrib();
-        }
+        // Source element coordinates already occupy [0,16] around this block's origin.
+        LegendSoulRingModels.INSTANCE.renderBlock(
+                block.model(),
+                tile.getBlockMetadata(),
+                LegendSoulRingModels.animationSeconds(world, partialTicks),
+                light, x, y, z);
     }
 
     @Override

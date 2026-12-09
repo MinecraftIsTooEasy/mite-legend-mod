@@ -34,6 +34,12 @@ public final class LegendSoulRingModels implements ResourceManagerReloadListener
         this.models.computeIfAbsent(kind, this::load).render(metadata, seconds, packedLight);
     }
 
+    public void renderBlock(
+            SoulRingStoneModel kind, int metadata, double seconds, int packedLight,
+            double x, double y, double z) {
+        this.models.computeIfAbsent(kind, this::load).renderBlock(metadata, seconds, packedLight, x, y, z);
+    }
+
     private SoulRingModelInstance load(SoulRingStoneModel kind) {
         try {
             return new SoulRingModelInstance(kind, BlockbenchModels.INSTANCE.load(resource(kind)));
