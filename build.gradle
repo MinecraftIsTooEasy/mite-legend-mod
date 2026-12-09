@@ -15,7 +15,7 @@ base {
 repositories {
     mavenCentral()
     mavenLocal()
-    // RIC 1.6.2 / Child-FML3 1.0.2 / ExtraGui 1.3.8 / useful-set 0.1.0 由本地源码构建发布，远端仓库缺失对应版本
+    // RIC 1.6.2 / Child-FML3 1.0.2 / ExtraGui 1.3.8 / useful-set 0.1.1 由本地源码构建发布，远端仓库缺失对应版本
     maven {
         name = "RICWorkspace"
         url = uri("${rootProject.projectDir}/build/ric-maven")
@@ -46,6 +46,8 @@ dependencies {
     implementation "com.github.MinecraftIsTooEasy:FishModLoader:3.4.3"
     implementation "com.github.MinecraftIsTooEasy:ManyLib:2.3.0"
     implementation "org.moddedmite:rusted-iron-core:1.6.2"
+    // GM 命令按 OLD 源码用 Gson 解析校验接口响应
+    compileOnly "com.github.MinecraftIsTooEasy:Gson:2.10.1"
 
     // 含有import进行联动调用
     compileOnly "org.moddedmite:MITE-ITE:2.0.31"
@@ -64,8 +66,8 @@ dependencies {
     localRuntime "com.github.MinecraftIsTooEasy:FastUtil:8.5.12"
     localRuntime "com.github.MinecraftIsTooEasy:Gson:2.10.1"
 
-    // useful-set 0.1.0 远端未发布，由 build/useful-set 最新源码本地构建
-    localRuntime "org.moddedmite:useful-set:0.1.0"
+    // useful-set 0.1.1 远端未发布，由 build/useful-set v0.1.1 源码本地构建
+    localRuntime "org.moddedmite:useful-set:0.1.1"
 }
 
 def fmlResolvedFile = configurations.fml.files.iterator().next()
@@ -128,6 +130,8 @@ tasks.register('modPackZip', Zip) {
         exclude { it.name.startsWith('MixinConflictHelper-') }
     }
     from(configurations.runtimeClasspath.filter { it.name.startsWith('rusted-iron-core-') })
+    // RIC 1.6.2 新增的 JS 模型运行时依赖，localRuntime 不带传递 runtimeOnly，需单独补入
+    from(configurations.runtimeClasspath.filter { it.name.startsWith('rhino-') })
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 

@@ -15,6 +15,7 @@
     "client.MinecraftWheelMixin",
     "client.MinecraftRingBladeClickMixin",
     "client.ClientPlayerSoulWorkbenchMixin",
+    "client.MinecraftGmMixin",
     "render.RenderManagerRingBladeMixin",
     "client.gui.PacketOpenWindowMixin",
     "client.gui.GuiIngameMixin"

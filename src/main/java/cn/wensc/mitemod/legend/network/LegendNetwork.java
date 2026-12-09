@@ -14,6 +14,7 @@ public class LegendNetwork {
     public static final ResourceLocation STORAGE_CHANGE = new ResourceLocation(LegendInit.MOD_ID, "storage_change");
     public static final ResourceLocation DAMAGE_MONITOR = new ResourceLocation(LegendInit.MOD_ID, "damage_monitor");
     public static final ResourceLocation CONFIG_SYNC = new ResourceLocation(LegendInit.MOD_ID, "config_sync");
+    public static final ResourceLocation GM_STATE = new ResourceLocation(LegendInit.MOD_ID, "gm_state");
 
     public static void init() {
         PacketReader.registerClientPacketReader(ATTRIBUTES, S2CAttributes::new);
@@ -22,6 +23,7 @@ public class LegendNetwork {
         PacketReader.registerServerPacketReader(STORAGE_CHANGE, C2SLegendStorage::new);
         PacketReader.registerClientPacketReader(DAMAGE_MONITOR, PacketDamageMonitor::new);
         PacketReader.registerClientPacketReader(CONFIG_SYNC, S2CConfigSync::new);
+        PacketReader.registerClientPacketReader(GM_STATE, S2CGmState::new);
     }
 
     public static void sendToServer(Packet packet) {
