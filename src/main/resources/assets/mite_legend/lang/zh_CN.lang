@@ -2,6 +2,12 @@ itemGroup.miteLegendBlock=传说方块
 itemGroup.miteLegendItem=传说物品
 key.category.mite_legend.general=MITE 传说
 
+entity.mite_legend:LegendSkeletonArcher.name=骷髅弓箭手
+entity.mite_legend:LegendSkeletonGiant.name=骷髅巨人
+entity.mite_legend:LegendSkeletonLeader.name=骷髅首领
+entity.mite_legend:LegendSkeletonMage.name=骷髅法师
+entity.mite_legend:LegendSkeletonWarrior.name=骷髅战士
+
 item.soul_ring.name=魂环
 item.soul_ring_shard.name=魂环碎片
 item.soul_skill_box.name=魂环技能箱

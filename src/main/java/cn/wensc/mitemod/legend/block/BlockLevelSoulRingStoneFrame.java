@@ -2,19 +2,18 @@ package cn.wensc.mitemod.legend.block;
 
 import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.register.LegendCreativeTabs;
-import net.minecraft.Block;
-import net.minecraft.BlockConstants;
 import net.minecraft.Icon;
 import net.minecraft.IconRegister;
 import net.minecraft.IBlockWithSubtypes;
 import net.minecraft.Material;
 
-public class BlockLevelSoulRingStoneFrame extends Block implements IBlockWithSubtypes {
+public class BlockLevelSoulRingStoneFrame extends BlockSoulRingStone implements IBlockWithSubtypes {
+
     public static final String[] SUBNAMES = new String[] {"0", "1", "2", "3", "4", "5", "6"};
     private Icon[] icons = new Icon[7];
 
     public BlockLevelSoulRingStoneFrame(int id, Material material) {
-        super(id, material, new BlockConstants().setNeverHidesAdjacentFaces());
+        super(id, material, SoulRingStoneModel.FRAME);
         this.setHardness(3.0F);
         this.setMaxStackSize(8);
         this.setStepSound(soundStoneFootstep);
