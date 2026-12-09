@@ -11,6 +11,7 @@
     "entity.EntityLivingMixin",
     "entity.EntityLivingBaseMixin",
     "entity.AttackDamageMixin",
+    "entity.InvinciblePotionMixin",
     "entity.PlayerAttackMixin",
     "entity.EntityAITargetMixin",
     "entity.EntityArrowDamageMixin",

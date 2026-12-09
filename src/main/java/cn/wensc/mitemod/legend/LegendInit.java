@@ -25,8 +25,13 @@ public class LegendInit implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // RIC 的 PotionRegistry 是 StagedHandler，只在 Potion.<clinit> RETURN 时 publish 一次；
+        // onInitialize 阶段 Potion 可能已初始化，晚注册的 listener 永远不会执行。
+        // 因此直接注册（内部仍用 RIC 的 RicRegistry.registerPotion 做名字映射）。
+        cn.wensc.mitemod.legend.potion.LegendPotions.register();
         LegendConfig.load();
         MITEEvents.MITE_EVENT_BUS.register(new LegendFishEvents());
+        MITEEvents.MITE_EVENT_BUS.register(new cn.wensc.mitemod.legend.events.LegendDevCommands());
         ModResourceManager.addResourcePackDomain(MOD_ID);
         LegendRICEvents.register();
         LegendSmelting.register();

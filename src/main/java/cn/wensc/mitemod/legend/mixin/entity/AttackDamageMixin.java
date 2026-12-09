@@ -36,11 +36,7 @@ public abstract class AttackDamageMixin {
         EntityLivingBase self = (EntityLivingBase) (Object) this;
         legend$damageMonitorType = 0;
         if (damage == null || damage.isNil()) return;
-        if (self instanceof ILegendPlayer && ((ILegendPlayer) self).getPillInvincibleTicks() > 0) {
-            // 当前环境无 OLD Potion.invincible，用同语义计时器实现保命符的无敌 200 tick
-            damage.setNil();
-            return;
-        }
+        // 无敌不再用计时器拦截 damage：照搬 OLD，由 InvinciblePotionMixin 在 setHealth 锁血为 1
         Entity source = damage.getSource().getResponsibleEntity();
         if (!(source instanceof EntityLivingBase)) return;
         EntityLivingBase target = (EntityLivingBase) source;
@@ -113,7 +109,8 @@ public abstract class AttackDamageMixin {
         if (pill == null || pill.getItem() != LegendItems.alchemyPill) return;
 
         player.setPillCooldownTime(LegendItems.alchemyPill.calcCooldownTime(pill));
-        player.setPillInvincibleTicks(200);
+        // 照搬 OLD L1731：保命符给真正的无敌药水效果（200 tick），不再用计时器
+        self.addPotionEffect(new net.minecraft.PotionEffect(cn.wensc.mitemod.legend.potion.LegendPotions.INVINCIBLE_ID, 200, 0));
         self.setHealth(self.getMaxHealth());
         player.getLegendProperties().setInventorySlotContents(LegendStorage.PILL_SLOT, null);
         LegendSounds.USE_PILL.play(self.worldObj, self.posX, self.posY, self.posZ, 0.8F, 1.0F);

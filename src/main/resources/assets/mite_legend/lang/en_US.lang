@@ -309,3 +309,4 @@ gem.limit.stageGrade=该属性宝石箱使用已达上限:%d次,请升灵升魂
 gem.limit.bodyStrength=该属性宝石箱使用已达上限:%d次,请提升体质
 gem_box.explain=随机获得宝石
 gem_box.ctrl.explain=ctrl+右键全部开启
+potion.invincible=无敌

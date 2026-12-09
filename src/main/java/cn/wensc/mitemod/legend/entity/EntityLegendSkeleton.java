@@ -15,6 +15,10 @@ public abstract class EntityLegendSkeleton extends EntitySkeleton {
     private int attackSequenceData;
     private int attackSequence;
 
+    // WARRIOR 近战：伤害在攻击动画中段（0.5s=10tick）结算，而不是起手瞬间。
+    private Entity pendingAttackTarget;
+    private long pendingAttackTick;
+
     protected EntityLegendSkeleton(World world) {
         super(world);
     }
@@ -56,7 +60,28 @@ public abstract class EntityLegendSkeleton extends EntitySkeleton {
     @Override
     public EntityDamageResult attackEntityAsMob(Entity target) {
         this.recordAttackAnimation();
+        // WARRIOR：动画起手只预约，伤害在中段（0.5s）结算；其他类型保持立即结算
+        if (this.modelType() == LegendSkeletonType.WARRIOR && !this.worldObj.isRemote) {
+            this.pendingAttackTarget = target;
+            this.pendingAttackTick = this.worldObj.getTotalWorldTime() + 10L;
+            return new EntityDamageResult(target);
+        }
         return super.attackEntityAsMob(target);
+    }
+
+    @Override
+    public void onLivingUpdate() {
+        super.onLivingUpdate();
+        if (this.modelType() == LegendSkeletonType.WARRIOR && !this.worldObj.isRemote
+                && this.pendingAttackTarget != null) {
+            if (this.worldObj.getTotalWorldTime() >= this.pendingAttackTick) {
+                Entity target = this.pendingAttackTarget;
+                this.pendingAttackTarget = null;
+                if (!target.isDead && this.getDistanceToEntity(target) <= 4.0D) {
+                    super.attackEntityAsMob(target);
+                }
+            }
+        }
     }
 
     @Override
@@ -67,9 +92,9 @@ public abstract class EntityLegendSkeleton extends EntitySkeleton {
 
     private void recordAttackAnimation() {
         if (!this.worldObj.isRemote) {
-            double elapsed = attackAnimationSeconds(0);
-            if (elapsed >= 0 && elapsed < this.modelType().attackAnimationLength(attackSequence()))
-                return;
+            // 每次攻击都重新触发动画：WARRIOR 近战间隔 20tick，旧节流阈值 25tick(1.25s)
+            // 导致每隔一次攻击动画被跳过（伤害照常结算），视觉与攻击脱节。
+            // 动画被下次攻击提前打断是可接受的（表现为快速连击），比"隔次无动画"正确。
             this.dataWatcher.updateObject(this.attackSequenceData, this.attackSequence++);
             this.dataWatcher.updateObject(
                     this.attackTimeData, (int) this.worldObj.getTotalWorldTime());
