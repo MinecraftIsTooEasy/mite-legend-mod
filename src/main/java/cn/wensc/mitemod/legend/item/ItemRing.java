@@ -1,6 +1,7 @@
 package cn.wensc.mitemod.legend.item;
 
 import cn.wensc.mitemod.legend.LegendInit;
+import cn.wensc.mitemod.legend.register.LegendCreativeTabs;
 import net.minecraft.CreativeTabs;
 import net.minecraft.EnumChatFormatting;
 import net.minecraft.EntityPlayer;
@@ -22,7 +23,7 @@ public class ItemRing extends Item{
         super(par1, LegendInit.RESOURCE_PREFIX + "ring", 5);
         this.setMaterial(Material.diamond);
         this.setUnlocalizedName("ring");
-        this.setCreativeTab(CreativeTabs.tabMisc);
+        this.setCreativeTab(LegendCreativeTabs.tabLegendItem);
         this.setMaxStackSize(1);
     }
 

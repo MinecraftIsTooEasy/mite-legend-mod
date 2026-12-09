@@ -6,6 +6,7 @@
   "minVersion": "0.8.3",
   "mixins": [
     "entity.PlayerMixin",
+    "block.BlockPortalIronRunegateMixin",
     "entity.EntityPlayerGmMixin",
     "entity.ItemInWorldManagerGmMixin",
     "entity.ServerPlayerGmMixin",
@@ -25,6 +26,8 @@
     "item.PotionHelperMixin",
     "material.MaterialSoulDamageMixin",
     "world.WorldMixin",
+    "world.ChunkIronRunegateMixin",
+    "world.WorldRunegateRadiusMixin",
     "world.SpawnerAnimalsMixin",
     "item.SlotCraftingMixin"
   ],

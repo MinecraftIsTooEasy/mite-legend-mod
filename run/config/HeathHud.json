@@ -1,0 +1,16 @@
+{
+  "Values": {
+    "血条半距宽度": {
+      "value": 20,
+      "useSlider": true,
+      "comment": "血条半距宽度"
+    },
+    "HeathHud": {
+      "血条半距宽度": {
+        "value": 20,
+        "useSlider": true,
+        "comment": "血条半距宽度"
+      }
+    }
+  }
+}

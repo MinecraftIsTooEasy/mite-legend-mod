@@ -20,8 +20,11 @@ bin/
 .classpath
 .project
 
-# fabric
-run/
+# fabric: only keep mod dependencies, configs and resource packs
+/run/*
+!/run/mods/
+!/run/config/
+!/run/resourcepacks/
 
 # macos
 *.DS_Store

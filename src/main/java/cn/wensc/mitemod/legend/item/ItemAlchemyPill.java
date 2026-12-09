@@ -2,6 +2,7 @@ package cn.wensc.mitemod.legend.item;
 
 import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.block.LegendMaterials;
+import cn.wensc.mitemod.legend.register.LegendCreativeTabs;
 import net.minecraft.CreativeTabs;
 import net.minecraft.EntityPlayer;
 import net.minecraft.EnumChatFormatting;
@@ -25,7 +26,7 @@ public class ItemAlchemyPill extends Item {
         super(id, LegendInit.RESOURCE_PREFIX + "alchemy_pill", 7);
         this.setMaterial(LegendMaterials.ALCHEMY);
         this.setUnlocalizedName("alchemy_pill");
-        this.setCreativeTab(CreativeTabs.tabMisc);
+        this.setCreativeTab(LegendCreativeTabs.tabLegendItem);
         this.setMaxStackSize(1);
     }
 

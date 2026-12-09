@@ -2,6 +2,7 @@ package cn.wensc.mitemod.legend.item;
 
 import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.block.LegendMaterials;
+import cn.wensc.mitemod.legend.register.LegendCreativeTabs;
 import cn.wensc.mitemod.legend.soul.EnumSoulRing;
 import net.minecraft.CreativeTabs;
 import net.minecraft.EnumChatFormatting;
@@ -24,7 +25,7 @@ public class ItemSoulRingShard extends Item{
         super(par1, LegendInit.RESOURCE_PREFIX + "soulRing/soul_ring_shard_", EnumSoulRing.values().length);
         this.setMaterial(LegendMaterials.SOUL);
         this.setUnlocalizedName("soul_ring_shard");
-        this.setCreativeTab(CreativeTabs.tabMisc);
+        this.setCreativeTab(LegendCreativeTabs.tabLegendItem);
         this.setCraftingDifficultyAsComponent(25.0F);
     }
 

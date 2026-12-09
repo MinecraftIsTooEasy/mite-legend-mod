@@ -2,9 +2,10 @@ package cn.wensc.mitemod.legend.item;
 
 import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.block.LegendMaterials;
+import cn.wensc.mitemod.legend.register.LegendCreativeTabs;
 import cn.wensc.mitemod.legend.soul.EnumSoulRing;
-import cn.wensc.mitemod.legend.soul.SoulRingSkillType;
 import net.minecraft.CreativeTabs;
+import cn.wensc.mitemod.legend.soul.SoulRingSkillType;
 import net.minecraft.EnumChatFormatting;
 import net.minecraft.Icon;
 import net.minecraft.IconRegister;
@@ -26,7 +27,7 @@ public class ItemSoulRing extends Item{
         super(par1, LegendInit.RESOURCE_PREFIX + "soulRing/soul_ring_", EnumSoulRing.values().length);
         this.setMaterial(LegendMaterials.SOUL);
         this.setUnlocalizedName("soul_ring");
-        this.setCreativeTab(CreativeTabs.tabMisc);
+        this.setCreativeTab(LegendCreativeTabs.tabLegendItem);
         this.setMaxStackSize(1);
         this.setCraftingDifficultyAsComponent(25.0F);
     }

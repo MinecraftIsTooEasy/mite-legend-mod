@@ -129,6 +129,11 @@ public class LegendItems {
     }
 
     public static void registerRecipes(CraftingRecipeRegisterEvent event) {
+        // OLD RecipesMITE:71 铁符文石 = 中心黑曜石 + 上下左右 4 铁粒，技能 MASONRY + FINE_ARTS
+        event.registerShapedRecipe(new ItemStack(LegendBlocks.runestoneIron, 1), true,
+                new Object[]{" n ", "n#n", " n ", '#', Block.obsidian, 'n', Item.ironNugget})
+                .skillSet(skillBit(Skill.MASONRY) + skillBit(Skill.FINE_ARTS));
+
         event.registerShapelessRecipe(new ItemStack(soulIngot), true,
                 new Object[]{recipeStack(burnSoulCore, "burnSoulCore"), recipeStack(commonSoulIngot, "commonSoulIngot")});
         event.registerShapelessRecipe(new ItemStack(soulNugget, 9), true,

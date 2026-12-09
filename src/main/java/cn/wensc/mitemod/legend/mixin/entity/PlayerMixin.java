@@ -1,5 +1,6 @@
 package cn.wensc.mitemod.legend.mixin.entity;
 
+import cn.wensc.mitemod.legend.api.ILegendAttributes;
 import cn.wensc.mitemod.legend.api.ILegendPlayer;
 import cn.wensc.mitemod.legend.inventory.LegendStorage;
 import cn.wensc.mitemod.legend.network.LegendNetwork;
@@ -409,6 +410,18 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
         setLegendSoulGrade(original.getLegendSoulGrade());
         setPillCooldownTime(((ILegendPlayer) original).getPillCooldownTime());
         setPillInvincibleTicks(((ILegendPlayer) original).getPillInvincibleTicks());
+
+        ILegendAttributes sourceAttributes = (ILegendAttributes) original;
+        ILegendAttributes targetAttributes = (ILegendAttributes) (Object) this;
+        targetAttributes.setGemDamage(sourceAttributes.getRawGemDamage());
+        targetAttributes.setDamagePower(sourceAttributes.getRawDamagePower());
+        targetAttributes.setParry(sourceAttributes.getRawParry());
+        targetAttributes.setPuncture(sourceAttributes.getRawPuncture());
+        targetAttributes.setDodge(sourceAttributes.getRawDodge());
+        targetAttributes.setAccuracy(sourceAttributes.getRawAccuracy());
+        targetAttributes.setCrit(sourceAttributes.getRawCrit());
+        targetAttributes.setCritDamage(sourceAttributes.getRawCritDamage());
+
         rebuildLegendSoulRings();
     }
 

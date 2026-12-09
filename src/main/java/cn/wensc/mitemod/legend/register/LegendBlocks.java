@@ -7,12 +7,16 @@ import cn.wensc.mitemod.legend.block.BlockLevelSoulRingStoneCore;
 import cn.wensc.mitemod.legend.block.BlockLevelSoulRingStoneFrame;
 import cn.wensc.mitemod.legend.block.BlockOreChalcedony;
 import cn.wensc.mitemod.legend.block.BlockOreSoul;
+import cn.wensc.mitemod.legend.block.BlockRunestoneIron;
 import cn.wensc.mitemod.legend.block.BlockSoulAnvil;
 import cn.wensc.mitemod.legend.block.BlockSoulWorkbench;
 import cn.wensc.mitemod.legend.block.BlockSoulStorage;
 import net.minecraft.Block;
 import net.minecraft.BlockAnvil;
+import net.minecraft.BlockRunestone;
+import net.minecraft.Item;
 import net.minecraft.ItemAnvilBlock;
+import net.minecraft.ItemRunestone;
 import net.minecraft.Material;
 import net.xiaoyu233.fml.reload.event.ItemRegistryEvent;
 import net.xiaoyu233.fml.reload.utils.IdUtil;
@@ -32,6 +36,9 @@ public class LegendBlocks {
             .setUnlocalizedName("levelSoulRingGradeStoneCore");
     public static final BlockSoulWorkbench soulWorkbench = (BlockSoulWorkbench)
             new BlockSoulWorkbench(getNextBlockID()).setCreativeTab(LegendCreativeTabs.tabLegendBlock);
+    // OLD Block.runestoneIron: new BlockRunestone(303, Material.iron) + 相同属性链
+    public static final BlockRunestone runestoneIron = (BlockRunestone) new BlockRunestoneIron(getNextBlockID(), Material.iron)
+            .setCreativeTab(LegendCreativeTabs.tabLegendBlock);
 
     private static int getNextBlockID() {
         return IdUtil.getNextBlockID();
@@ -48,6 +55,9 @@ public class LegendBlocks {
         registerMultiTextureBlock(event, "level_soulring/core_0", "levelSoulRingStoneCore", levelSoulRingCore, BlockLevelSoulRingStoneCore.SUBNAMES);
         registerMultiTextureBlock(event, "level_soulring/grade_0", "levelSoulRingGradeStoneCore", levelSoulRingGradeCore, BlockLevelSoulRingGradeStoneCore.SUBNAMES);
         event.registerItemBlock(LegendInit.MOD_ID, "toolbench.soul", soulWorkbench);
+        // OLD: Item.itemsList[runestoneIron.blockID] = new ItemRunestone(runestoneIron).setUnlocalizedName("runestone");
+        event.registerItemBlock(LegendInit.MOD_ID, LegendInit.RESOURCE_PREFIX + "runestones/iron/0", "runestone", runestoneIron);
+        Item.itemsList[runestoneIron.blockID] = new ItemRunestone(runestoneIron).setUnlocalizedName("runestone");
     }
 
     private static void registerBlock(ItemRegistryEvent event, String texture, String name, Block block) {

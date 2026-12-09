@@ -43,13 +43,6 @@ public abstract class ExtraInfoRenderMixin {
             extra.append("[").append(stageText(lp.getLegendStage())).append("·")
                  .append(gradeText(lp.getLegendSoulGrade())).append("]");
         }
-        // 怪物只显示强化信息，不显示魂环年限
-        if (!(entity instanceof EntityMob)) {
-            int yearSum = LegendLivingData.soulRingYearSum(entity);
-            if (yearSum > 0) {
-                extra.append("[").append(yearSum).append("年]");
-            }
-        }
         if (extra.length() == 0 && strength == null) return;
 
         float var13 = 1.6F;
@@ -72,7 +65,12 @@ public abstract class ExtraInfoRenderMixin {
         }
         if (extra.length() > 0) {
             String text = extra.toString();
-            font.drawString(text, -font.getStringWidth(text) / 2, -10, 16738922);
+            int textX = -font.getStringWidth(text) / 2;
+            if (func_110813_b(entity)) {
+                // 有名称时接在名称右侧；无名称时居中显示在名称位置
+                textX = font.getStringWidth(entity.getTranslatedEntityName()) / 2 + 4;
+            }
+            font.drawString(text, textX, 0, 16738922);
         }
 
         GL11.glEnable(GL11.GL_LIGHTING);
