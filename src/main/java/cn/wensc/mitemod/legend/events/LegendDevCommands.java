@@ -3,6 +3,7 @@ package cn.wensc.mitemod.legend.events;
 import com.google.common.eventbus.Subscribe;
 import net.minecraft.EntityPlayer;
 import net.minecraft.Minecraft;
+import net.minecraft.Potion;
 import net.minecraft.PotionEffect;
 import net.xiaoyu233.fml.reload.event.HandleChatCommandEvent;
 
@@ -23,9 +24,10 @@ public class LegendDevCommands {
                 String[] pos = msg.split(" ");
                 if (pos.length == 3) {
                     int potionId = Integer.parseInt(pos[0]);
-                    if (potionId > 0 && potionId <= 27) {
+                    if (potionId > 0 && potionId < Potion.potionTypes.length
+                            && Potion.potionTypes[potionId] != null) {
                         player.addPotionEffect(new PotionEffect(
-                                Integer.parseInt(pos[0]), Integer.parseInt(pos[1]), Integer.parseInt(pos[2])));
+                                potionId, Integer.parseInt(pos[1]), Integer.parseInt(pos[2])));
                     }
                 }
             } catch (Exception e) {

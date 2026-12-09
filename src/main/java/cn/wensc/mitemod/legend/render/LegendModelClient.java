@@ -3,6 +3,8 @@ package cn.wensc.mitemod.legend.render;
 import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.block.SoulRingStoneModel;
 import cn.wensc.mitemod.legend.entity.LegendSkeletonType;
+import cn.wensc.mitemod.legend.gui.GuiPersonProperties;
+import cn.wensc.mitemod.legend.network.LegendNetwork;
 import cn.wensc.mitemod.legend.register.LegendBlocks;
 import cn.wensc.mitemod.legend.register.LegendEntities;
 import cn.wensc.mitemod.legend.tileentity.TileEntitySoulRingStone;
@@ -14,6 +16,7 @@ import moddedmite.rustedironcore.api.event.listener.IInitializationListener;
 import moddedmite.rustedironcore.api.event.listener.IJsonModelListener;
 import moddedmite.rustedironcore.api.model.JsonModelRegistry;
 import moddedmite.rustedironcore.api.model.blockbench.BlockbenchModels;
+import moddedmite.rustedironcore.client.api.ClientWindowRegistry;
 
 import net.minecraft.Block;
 import net.minecraft.Minecraft;
@@ -28,6 +31,8 @@ public class LegendModelClient implements IInitializationListener, IJsonModelLis
     private final SoulRingStoneItemRenderer items = new SoulRingStoneItemRenderer();
 
     public static void initialize() {
+        ClientWindowRegistry.register(
+                LegendNetwork.PROPERTIES_WINDOW, (player, packet) -> new GuiPersonProperties(player));
         LegendModelClient events = new LegendModelClient();
         MITEEvents.MITE_EVENT_BUS.register(events);
         Handlers.Initialization.register(events);

@@ -205,7 +205,7 @@ public class SoulRingSkillManager
         SoulRingSkillType.tickRingCooldowns(getRingStacks());
     }
 
-    /** 施放第一个就绪（NBT 冷却<=0）的魂环技能，返回 skillId，无可用返回 -1。复用通用逻辑 */
+    /** 施放第一个就绪（NBT 冷却 {@code <= 0}）的魂环技能，返回 skillId，无可用返回 -1。复用通用逻辑 */
     public int castFirstReady()
     {
         return SoulRingSkillType.castFirstReadyRing(getRingStacks(), player, null);

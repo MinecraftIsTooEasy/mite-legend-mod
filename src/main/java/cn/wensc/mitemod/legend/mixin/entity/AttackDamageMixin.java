@@ -6,6 +6,7 @@ import cn.wensc.mitemod.legend.inventory.LegendStorage;
 import cn.wensc.mitemod.legend.network.LegendNetwork;
 import cn.wensc.mitemod.legend.network.PacketDamageMonitor;
 import cn.wensc.mitemod.legend.network.S2CAttributes;
+import cn.wensc.mitemod.legend.potion.LegendPotions;
 import cn.wensc.mitemod.legend.register.LegendItems;
 import cn.wensc.mitemod.legend.sound.LegendSounds;
 import cn.wensc.mitemod.legend.soul.LegendLivingData;
@@ -17,6 +18,7 @@ import net.minecraft.EntityMob;
 import net.minecraft.EntityPlayer;
 import net.minecraft.EntityWither;
 import net.minecraft.ItemStack;
+import net.minecraft.PotionEffect;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -110,7 +112,7 @@ public abstract class AttackDamageMixin {
 
         player.setPillCooldownTime(LegendItems.alchemyPill.calcCooldownTime(pill));
         // 照搬 OLD L1731：保命符给真正的无敌药水效果（200 tick），不再用计时器
-        self.addPotionEffect(new net.minecraft.PotionEffect(cn.wensc.mitemod.legend.potion.LegendPotions.INVINCIBLE_ID, 200, 0));
+        self.addPotionEffect(new PotionEffect(LegendPotions.invincible.getId(), 200, 0));
         self.setHealth(self.getMaxHealth());
         player.getLegendProperties().setInventorySlotContents(LegendStorage.PILL_SLOT, null);
         LegendSounds.USE_PILL.play(self.worldObj, self.posX, self.posY, self.posZ, 0.8F, 1.0F);

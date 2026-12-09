@@ -16,7 +16,6 @@
     "client.MinecraftRingBladeClickMixin",
     "client.ClientPlayerSoulWorkbenchMixin",
     "render.RenderManagerRingBladeMixin",
-    "client.gui.PacketOpenWindowMixin",
     "client.gui.GuiIngameMixin"
   ],
   "injectors": {
