@@ -63,6 +63,7 @@ dependencies {
     implementation "com.github.MinecraftIsTooEasy:FishModLoader:3.4.3"
 
     implementation "org.moddedmite:rusted-iron-core:1.6.2"
+    implementation "com.github.MinecraftIsTooEasy:ManyLib:2.3.0"
 
     // 含有import进行联动调用
     compileOnly "org.moddedmite:MITE-ITE:2.0.31"

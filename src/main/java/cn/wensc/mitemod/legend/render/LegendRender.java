@@ -2,7 +2,7 @@ package cn.wensc.mitemod.legend.render;
 
 import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.api.ILegendMob;
-import cn.wensc.mitemod.legend.config.LegendConfig;
+import cn.wensc.mitemod.legend.config.LegendManyLibConfig;
 import cn.wensc.mitemod.legend.soul.LegendLivingData;
 import net.minecraft.Entity;
 import net.minecraft.EntityLivingBase;
@@ -31,7 +31,16 @@ public final class LegendRender {
 
     public static void render(EntityLivingBase entity, double x, double y, double z) {
         if (entity.isInvisible()) return;
-        if (entity instanceof EntityMob && !LegendConfig.showMobSoulRings()) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        EntityPlayer self = mc == null ? null : mc.thePlayer;
+        if (entity instanceof EntityPlayer) {
+            boolean isSelf = entity == self;
+            if (isSelf
+                    ? !LegendManyLibConfig.SHOW_SELF_SOUL_RINGS.getBooleanValue()
+                    : !LegendManyLibConfig.SHOW_PLAYER_SOUL_RINGS.getBooleanValue()) return;
+        } else if (entity instanceof EntityMob && !LegendManyLibConfig.SHOW_MOB_SOUL_RINGS.getBooleanValue()) {
+            return;
+        }
         List<Integer> tiers = LegendLivingData.tiers(entity);
         if (tiers == null || tiers.isEmpty()) return;
 

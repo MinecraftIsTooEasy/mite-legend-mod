@@ -2,6 +2,7 @@ package cn.wensc.mitemod.legend;
 
 import cn.wensc.mitemod.legend.compat.LegendITEIntegration;
 import cn.wensc.mitemod.legend.config.LegendConfig;
+import cn.wensc.mitemod.legend.config.LegendManyLibConfig;
 import cn.wensc.mitemod.legend.events.LegendDevCommands;
 import cn.wensc.mitemod.legend.events.LegendFishEvents;
 import cn.wensc.mitemod.legend.events.LegendRICEvents;
@@ -37,6 +38,7 @@ public class LegendInit implements ModInitializer {
         LegendSmelting.register();
         LegendSounds.register();
         if (!FishModLoader.isServer()) {
+            LegendManyLibConfig.register();
             Handlers.Keybinding.register(LegendKeybindings::register);
             LegendModelClient.initialize();
         }

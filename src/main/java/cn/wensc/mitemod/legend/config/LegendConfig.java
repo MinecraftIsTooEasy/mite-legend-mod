@@ -17,7 +17,6 @@ public final class LegendConfig {
     private static final String CONFIG_FILE = CONFIG_DIR + "/mite-legend.cfg";
 
     private static int difficulty = 2;
-    private static boolean showMobSoulRings = true;
     private static boolean systemPropertiesApplied = false;
 
     private LegendConfig() {
@@ -39,7 +38,6 @@ public final class LegendConfig {
             }
             if (read) {
                 difficulty = clampDifficulty(parseInt(props.getProperty("difficulty", "1")));
-                showMobSoulRings = Boolean.parseBoolean(props.getProperty("showMobSoulRings", "true"));
                 save(file);
             }
         }
@@ -52,16 +50,12 @@ public final class LegendConfig {
     private static void applySystemProperties() {
         String value = System.getProperty("mite_legend.difficulty");
         if (value != null) difficulty = clampDifficulty(parseInt(value));
-        value = System.getProperty("mite_legend.showMobSoulRings");
-        if (value != null) showMobSoulRings = Boolean.parseBoolean(value);
     }
 
     private static void save(File file) {
         StringBuilder content = new StringBuilder();
         content.append("// 难度（1是简单，2是普通，3是困难） [范围：1-3]\n");
         content.append("difficulty=").append(difficulty).append("\n\n");
-        content.append("// 是否显示怪物魂环\n");
-        content.append("showMobSoulRings=").append(showMobSoulRings).append('\n');
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             writer.write(content.toString());
         } catch (IOException ignored) {
@@ -94,14 +88,6 @@ public final class LegendConfig {
 
     public static void setDifficulty(int value) {
         difficulty = clampDifficulty(value);
-    }
-
-    public static boolean showMobSoulRings() {
-        return showMobSoulRings;
-    }
-
-    public static void setShowMobSoulRings(boolean value) {
-        showMobSoulRings = value;
     }
 
     public static String difficultyName() {
