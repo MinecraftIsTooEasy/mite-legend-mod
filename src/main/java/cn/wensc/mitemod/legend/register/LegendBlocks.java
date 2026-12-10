@@ -22,6 +22,12 @@ import net.xiaoyu233.fml.reload.event.ItemRegistryEvent;
 import net.xiaoyu233.fml.reload.utils.IdUtil;
 
 public class LegendBlocks {
+
+    // 新方块放最前面
+    public static final BlockRunestone runestoneIron = (BlockRunestone) new BlockRunestoneIron(getNextBlockID(), Material.iron)
+            .setCreativeTab(LegendCreativeTabs.tabLegendBlock);
+    public static final BlockSoulWorkbench soulWorkbench = (BlockSoulWorkbench)
+            new BlockSoulWorkbench(getNextBlockID()).setCreativeTab(LegendCreativeTabs.tabLegendBlock);
     public static final Block oreChalcedony = new BlockOreChalcedony(getNextBlockID(), Material.stone, 2);
     public static final Block oreSoul = new BlockOreSoul(getNextBlockID());
     public static final Block blockSoul = new BlockSoulStorage(getNextBlockID());
@@ -30,15 +36,10 @@ public class LegendBlocks {
             .setUnlocalizedName("levelSoulRingStoneFrame");
     public static final Block soulRingBase = new BlockLevelSoulRingStoneBase(getNextBlockID(), Material.stone)
             .setUnlocalizedName("levelSoulRingStoneBase");
-    public static final Block levelSoulRingCore = new BlockLevelSoulRingStoneCore(getNextBlockID(), Material.stone)
-            .setUnlocalizedName("levelSoulRingStoneCore");
     public static final Block levelSoulRingGradeCore = new BlockLevelSoulRingGradeStoneCore(getNextBlockID(), Material.stone)
             .setUnlocalizedName("levelSoulRingGradeStoneCore");
-    public static final BlockSoulWorkbench soulWorkbench = (BlockSoulWorkbench)
-            new BlockSoulWorkbench(getNextBlockID()).setCreativeTab(LegendCreativeTabs.tabLegendBlock);
-    // OLD Block.runestoneIron: new BlockRunestone(303, Material.iron) + 相同属性链
-    public static final BlockRunestone runestoneIron = (BlockRunestone) new BlockRunestoneIron(getNextBlockID(), Material.iron)
-            .setCreativeTab(LegendCreativeTabs.tabLegendBlock);
+    public static final Block levelSoulRingCore = new BlockLevelSoulRingStoneCore(getNextBlockID(), Material.stone)
+            .setUnlocalizedName("levelSoulRingStoneCore");
 
     private static int getNextBlockID() {
         return IdUtil.getNextBlockID();
@@ -55,7 +56,6 @@ public class LegendBlocks {
         registerMultiTextureBlock(event, "level_soulring/core_0", "levelSoulRingStoneCore", levelSoulRingCore, BlockLevelSoulRingStoneCore.SUBNAMES);
         registerMultiTextureBlock(event, "level_soulring/grade_0", "levelSoulRingGradeStoneCore", levelSoulRingGradeCore, BlockLevelSoulRingGradeStoneCore.SUBNAMES);
         event.registerItemBlock(LegendInit.MOD_ID, "toolbench.soul", soulWorkbench);
-        // OLD: Item.itemsList[runestoneIron.blockID] = new ItemRunestone(runestoneIron).setUnlocalizedName("runestone");
         event.registerItemBlock(LegendInit.MOD_ID, LegendInit.RESOURCE_PREFIX + "runestones/iron/0", "runestone", runestoneIron);
         Item.itemsList[runestoneIron.blockID] = new ItemRunestone(runestoneIron).setUnlocalizedName("runestone");
     }

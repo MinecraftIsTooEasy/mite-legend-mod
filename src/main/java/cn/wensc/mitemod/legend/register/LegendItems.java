@@ -42,16 +42,25 @@ public class LegendItems {
     private static final int BLACKSMITHING_SKILLSET = skillBit(Skill.BLACKSMITHING);
     private static final int FIGHTING_SKILLSET = skillBit(Skill.FIGHTING);
 
+    public static final String[] BAGUA_TEXTURE_SUFFIX = {"copper", "gold", "iron", "ancient", "mithril", "adamantium", "soul"};
+
+
     public static final ItemSoulRingShard soulRingShard = new ItemSoulRingShard(IdUtil.getNextItemID());
     public static final ItemSoulRing soulRing = new ItemSoulRing(IdUtil.getNextItemID());
     public static final ItemSoulSkillBox soulSkillBox = new ItemSoulSkillBox(IdUtil.getNextItemID());
+
+    public static final ItemBaguaBox baguaBox = new ItemBaguaBox(IdUtil.getNextItemID());
     public static final Material[] BAGUA_MATERIALS = {
             Material.copper, Material.gold, Material.iron, Material.ancient_metal,
             Material.mithril, Material.adamantium, LegendMaterials.SOUL
     };
-    public static final String[] BAGUA_TEXTURE_SUFFIX = {"copper", "gold", "iron", "ancient", "mithril", "adamantium", "soul"};
     public static final ItemBagua[] BAGUA = new ItemBagua[7];
-    public static final ItemBaguaBox baguaBox = new ItemBaguaBox(IdUtil.getNextItemID());
+    static {
+        for (int i = 0; i < BAGUA.length; i++) {
+            BAGUA[i] = new ItemBagua(IdUtil.getNextItemID(), BAGUA_MATERIALS[i], i, "bagua_" + BAGUA_TEXTURE_SUFFIX[i]);
+        }
+    }
+
     public static final ItemGemBox gemBox = new ItemGemBox(IdUtil.getNextItemID());
     public static final ItemGem gem = new ItemGem(IdUtil.getNextItemID());
     public static final ItemAlchemyPill alchemyPill = new ItemAlchemyPill(IdUtil.getNextItemID());
@@ -61,12 +70,7 @@ public class LegendItems {
     public static final ItemCommonSoulIngot commonSoulIngot = new ItemCommonSoulIngot(IdUtil.getNextItemID());
     public static final ItemForgedSoulIngot soulIngot = new ItemForgedSoulIngot(IdUtil.getNextItemID());
     public static final ItemSoulNugget soulNugget = new ItemSoulNugget(IdUtil.getNextItemID());
-    // 照搬 OLD 紫晶系列（id 由 NEW 动态分配）
-    public static final ItemPurpleSoulIngot ingotPurpleSoul = new ItemPurpleSoulIngot(IdUtil.getNextItemID());
-    public static final ItemPurpleSoulNugget purpleSoulNugget = new ItemPurpleSoulNugget(IdUtil.getNextItemID());
-    public static final ItemSevenStarDragonSword swordSevenStarDragon = new ItemSevenStarDragonSword(IdUtil.getNextItemID());
-    public static final ItemHelmetLuminite helmetPurpleSoul = new ItemHelmetLuminite(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL, false);
-    public static final ItemPickaxePurpleSoul pickaxePurpleSoul = new ItemPickaxePurpleSoul(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL);
+
     public static final ItemRing ring = new ItemRing(IdUtil.getNextItemID());
     public static final ItemSoulSkillIcon soulSkillIcon = new ItemSoulSkillIcon(IdUtil.getNextItemID());
     public static final Material[] RING_BLADE_MATERIALS = {
@@ -74,7 +78,6 @@ public class LegendItems {
             Material.mithril, Material.adamantium, Material.ancient_metal, LegendMaterials.SOUL
     };
     public static final ItemRingBlade[] RING_BLADES = new ItemRingBlade[RING_BLADE_MATERIALS.length];
-
     static {
         for (int i = 0; i < BAGUA.length; i++) {
             BAGUA[i] = new ItemBagua(IdUtil.getNextItemID(), BAGUA_MATERIALS[i], i, "bagua_" + BAGUA_TEXTURE_SUFFIX[i]);
@@ -84,8 +87,11 @@ public class LegendItems {
         }
     }
 
-    // 照搬 OLD Item.platePurpleSoul / legsPurpleSoul / bootsPurpleSoul（id2101-2103）：
-    // 原版护甲模型 + 紫晶材质层，无 JSON/BB 模型。声明放在静态块之后，避免插队改变已有物品的动态 ID。
+    public static final ItemPurpleSoulIngot ingotPurpleSoul = new ItemPurpleSoulIngot(IdUtil.getNextItemID());
+    public static final ItemPurpleSoulNugget purpleSoulNugget = new ItemPurpleSoulNugget(IdUtil.getNextItemID());
+    public static final ItemSevenStarDragonSword swordSevenStarDragon = new ItemSevenStarDragonSword(IdUtil.getNextItemID());
+    public static final ItemPickaxePurpleSoul pickaxePurpleSoul = new ItemPickaxePurpleSoul(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL);
+    public static final ItemHelmetLuminite helmetPurpleSoul = new ItemHelmetLuminite(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL, false);
     public static final ItemCuirassLuminite platePurpleSoul = new ItemCuirassLuminite(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL, false);
     public static final ItemLeggingsLuminite legsPurpleSoul = new ItemLeggingsLuminite(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL, false);
     public static final ItemBootsLuminite bootsPurpleSoul = new ItemBootsLuminite(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL, false);
