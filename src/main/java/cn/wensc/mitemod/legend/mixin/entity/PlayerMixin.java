@@ -10,6 +10,7 @@ import cn.wensc.mitemod.legend.register.LegendItems;
 import cn.wensc.mitemod.legend.soul.EnumSoulRing;
 import cn.wensc.mitemod.legend.soul.LegendAttributes;
 import cn.wensc.mitemod.legend.soul.SoulRingSkillManager;
+import net.minecraft.ChatMessageComponent;
 import net.minecraft.Container;
 import net.minecraft.EntityLivingBase;
 import net.minecraft.EntityPlayer;
@@ -17,6 +18,7 @@ import net.minecraft.InventoryPlayer;
 import net.minecraft.ItemStack;
 import net.minecraft.NBTTagCompound;
 import net.minecraft.NBTTagList;
+import net.minecraft.ServerPlayer;
 import net.minecraft.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -31,6 +33,7 @@ import java.util.List;
 
 @Mixin(EntityPlayer.class)
 public abstract class PlayerMixin extends EntityLivingBase implements ILegendPlayer {
+
     public PlayerMixin(World world) {
         super(world);
     }
@@ -211,7 +214,7 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
         if ((!grade && legendLevelTimer > 0) || (grade && legendGradeTimer > 0)) return;
         int current = grade ? legendSoulGrade : legendStage;
         if (current != meta || current >= 8 || !legend$validStructure(grade, x, y, z, meta)) {
-            player.addChatMessage(I18n("level_soulring.unsatisfied"));
+            legend$sendUnsatisfied(player);
             return;
         }
         if (!grade) {
@@ -236,8 +239,15 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
     }
 
     @Unique
-    private String I18n(String key) {
-        return net.minecraft.I18n.getString(key);
+    private void legend$sendUnsatisfied(EntityPlayer player) {
+        // 服务端没有初始化 I18n.i18nLocale，不能调用 I18n.getString；
+        // 照搬 OLD 的 ChatMessageComponent.createFromTranslationKey，由客户端本地化。
+        if (player instanceof ServerPlayer) {
+            ((ServerPlayer) player).sendChatToPlayer(
+                    ChatMessageComponent.createFromTranslationKey("level_soulring.unsatisfied"));
+        } else {
+            player.addChatMessage("灵魂框架等级或结构不符");
+        }
     }
 
     @Unique
@@ -297,7 +307,7 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
     private void legend$perform(boolean grade, int x, int y, int z, int meta) {
         EntityPlayer player = (EntityPlayer) (Object) this;
         if (!legend$validStructure(grade, x, y, z, meta)) {
-            player.addChatMessage(I18n("level_soulring.unsatisfied"));
+            legend$sendUnsatisfied(player);
             return;
         }
         boolean base = worldObj.getBlockId(x, y - 1, z) == LegendBlocks.soulRingBase.blockID;

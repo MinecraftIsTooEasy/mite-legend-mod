@@ -30,9 +30,6 @@ public class LegendInit implements ModInitializer {
         MITEEvents.MITE_EVENT_BUS.register(new LegendFishEvents());
         MITEEvents.MITE_EVENT_BUS.register(new LegendDevCommands());
         ModResourceManager.addResourcePackDomain(MOD_ID);
-        // RIC 1.6.2 只注册了 "ric" 域，但 GlintPipeline 用 "rusted_iron_core" 域读取 glint.vsh/glint.fsh；
-        // 补注册该域，附魔物品的附魔光效才能加载 shader（否则抛 Cannot load transparency shader）。
-        ModResourceManager.addResourcePackDomain("rusted_iron_core");
         LegendRICEvents.register();
         LegendSmelting.register();
         LegendSounds.register();
