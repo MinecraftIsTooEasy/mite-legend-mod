@@ -30,6 +30,7 @@
     "world.ChunkIronRunegateMixin",
     "world.WorldRunegateRadiusMixin",
     "world.SpawnerAnimalsMixin",
+    "world.BiomeGenBaseMixin",
     "item.SlotCraftingMixin"
   ],
   "injectors": {

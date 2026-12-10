@@ -90,7 +90,7 @@ public abstract class EntityLegendSkeleton extends EntitySkeleton {
         super.attackEntityWithRangedAttack(target, distance);
     }
 
-    private void recordAttackAnimation() {
+    protected void recordAttackAnimation() {
         if (!this.worldObj.isRemote) {
             // 每次攻击都重新触发动画：WARRIOR 近战间隔 20tick，旧节流阈值 25tick(1.25s)
             // 导致每隔一次攻击动画被跳过（伤害照常结算），视觉与攻击脱节。

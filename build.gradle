@@ -74,16 +74,9 @@ dependencies {
     compileOnly "org.moddedmite:carryon:1.0.7"
 
     // 兼容性测试, 没有import
-    localRuntime "com.github.MinecraftIsTooEasy:Child-FML3:1.0.2"
-    localRuntime "org.moddedmite:extra-gui:1.3.8"
     localRuntime "org.moddedmite:newshop:1.1.1"
     localRuntime "org.moddedmite:better-game-setting:1.5.0.2"
 
-    localRuntime "org.moddedmite:useful-set:0.1.0"
-
-    localRuntime "org.moddedmite:extreme:0.1.6.16"
-
-    localRuntime "com.github.MinecraftIsTooEasy:ManyLib:2.3.0"
     localRuntime "com.google.code.gson:gson:2.10.1"
     localRuntime "it.unimi.dsi:fastutil:8.5.12"
 
