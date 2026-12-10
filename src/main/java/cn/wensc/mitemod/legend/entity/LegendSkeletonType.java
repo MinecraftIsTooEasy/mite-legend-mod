@@ -1,5 +1,7 @@
 package cn.wensc.mitemod.legend.entity;
 
+import java.util.Locale;
+
 /** Model identities; combat is explicitly the native MITE skeleton test host. */
 public enum LegendSkeletonType {
     ARCHER("Archer", true, "attack"),
@@ -23,7 +25,7 @@ public enum LegendSkeletonType {
     }
 
     public String resourcePath() {
-        return "models/entity/Skeleton_" + this.name + ".bbmodel";
+        return "models/entity/skeleton_" + this.name.toLowerCase(Locale.ROOT) + ".bbmodel";
     }
 
     public boolean isRanged() {
