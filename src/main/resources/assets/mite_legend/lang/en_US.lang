@@ -2,6 +2,12 @@ itemGroup.miteLegendBlock=MITE Legend Blocks
 itemGroup.miteLegendItem=MITE Legend Items
 key.category.mite_legend.general=MITE Legend
 
+entity.mite_legend:LegendSkeletonArcher.name=Skeleton Archer
+entity.mite_legend:LegendSkeletonGiant.name=Skeleton Giant
+entity.mite_legend:LegendSkeletonLeader.name=Skeleton Leader
+entity.mite_legend:LegendSkeletonMage.name=Skeleton Mage
+entity.mite_legend:LegendSkeletonWarrior.name=Skeleton Warrior
+
 item.soul_ring.name=Soul Ring
 item.soul_ring_shard.name=Soul Ring Shard
 item.soul_skill_box.name=Soul Skill Box
@@ -303,3 +309,11 @@ gem.limit.stageGrade=该属性宝石箱使用已达上限:%d次,请升灵升魂
 gem.limit.bodyStrength=该属性宝石箱使用已达上限:%d次,请提升体质
 gem_box.explain=随机获得宝石
 gem_box.ctrl.explain=ctrl+右键全部开启
+potion.invincible=无敌
+item.seven_star_dragon_sword.name=七星龙渊剑
+item.purple_soul_nugget.name=紫晶粒
+item.helmet_purple_soul.name=紫晶头盔
+item.plate_purple_soul.name=紫晶胸甲
+item.legs_purple_soul.name=紫晶护腿
+item.boots_purple_soul.name=紫晶靴子
+item.pickaxe_purple_soul.name=紫晶辉光镐

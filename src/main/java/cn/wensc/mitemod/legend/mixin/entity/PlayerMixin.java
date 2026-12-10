@@ -77,8 +77,6 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
     private float legendGradeFailReturn;
     @Unique
     private int legendPillCooldown;
-    @Unique
-    private int legendPillInvincibleTicks;
 
     @Unique
     private void legend$ensure() {
@@ -113,16 +111,6 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
     @Override
     public void setPillCooldownTime(int time) {
         legendPillCooldown = Math.max(0, time);
-    }
-
-    @Override
-    public int getPillInvincibleTicks() {
-        return legendPillInvincibleTicks;
-    }
-
-    @Override
-    public void setPillInvincibleTicks(int ticks) {
-        legendPillInvincibleTicks = Math.max(0, ticks);
     }
 
     @Override
@@ -384,7 +372,6 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
             getSoulRingSkillManager().setActiveSlot(compound.getInteger("ActiveSoulRingSlot"));
         }
         if (compound.hasKey("alchemyPillCoolTime")) setPillCooldownTime(compound.getInteger("alchemyPillCoolTime"));
-        if (compound.hasKey("alchemyPillInvincibleTicks")) setPillInvincibleTicks(compound.getInteger("alchemyPillInvincibleTicks"));
         rebuildLegendSoulRings();
     }
 
@@ -398,7 +385,6 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
         compound.setByteArray("SoulRingMap", map);
         compound.setInteger("ActiveSoulRingSlot", getSoulRingSkillManager().getActiveSlot());
         compound.setInteger("alchemyPillCoolTime", legendPillCooldown);
-        compound.setInteger("alchemyPillInvincibleTicks", legendPillInvincibleTicks);
     }
 
     @Inject(method = "clonePlayer", at = @At("RETURN"))
@@ -409,7 +395,6 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
         setLegendStage(original.getLegendStage());
         setLegendSoulGrade(original.getLegendSoulGrade());
         setPillCooldownTime(((ILegendPlayer) original).getPillCooldownTime());
-        setPillInvincibleTicks(((ILegendPlayer) original).getPillInvincibleTicks());
 
         ILegendAttributes sourceAttributes = (ILegendAttributes) original;
         ILegendAttributes targetAttributes = (ILegendAttributes) (Object) this;
@@ -429,7 +414,6 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
     public void legend$tick(CallbackInfo ci) {
         rebuildLegendSoulRings();
         EntityPlayer player = (EntityPlayer) (Object) this;
-        if (legendPillInvincibleTicks > 0) legendPillInvincibleTicks--;
         if (!player.onServer()) return;
 
         legend$tickAscension();

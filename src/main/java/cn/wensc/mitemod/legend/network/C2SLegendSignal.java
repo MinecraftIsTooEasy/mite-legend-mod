@@ -1,18 +1,16 @@
 package cn.wensc.mitemod.legend.network;
 
-import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.api.ILegendPlayer;
 import cn.wensc.mitemod.legend.entity.EntityRingBlade;
 import cn.wensc.mitemod.legend.inventory.container.ContainerPersonProperties;
 import cn.wensc.mitemod.legend.item.ItemRingBlade;
-import moddedmite.rustedironcore.network.Network;
+import moddedmite.rustedironcore.api.gui.WindowTypes;
 import moddedmite.rustedironcore.network.Packet;
 import moddedmite.rustedironcore.network.PacketByteBuf;
 import net.minecraft.DamageSource;
 import net.minecraft.EntityPlayer;
 import net.minecraft.ItemStack;
 import net.minecraft.ItemTool;
-import net.minecraft.Packet100OpenWindow;
 import net.minecraft.ResourceLocation;
 import net.minecraft.ServerPlayer;
 
@@ -83,12 +81,7 @@ public class C2SLegendSignal implements Packet {
 
         ServerPlayer serverPlayer = (ServerPlayer) player;
         ContainerPersonProperties container = new ContainerPersonProperties(player);
-        int windowId = Network.nextWindowId(serverPlayer);
-        serverPlayer.openContainer = container;
-        container.windowId = windowId;
-        serverPlayer.playerNetServerHandler.sendPacketToPlayer(new Packet100OpenWindow(
-                windowId, LegendInit.PROPERTIES_WINDOW_TYPE, "魂环属性", container.inventorySlots.size(), true));
-        serverPlayer.sendContainerAndContentsToPlayer(container, container.getInventory());
+        WindowTypes.open(serverPlayer, LegendNetwork.PROPERTIES_WINDOW, container, "魂环属性", true);
     }
 
     @Override

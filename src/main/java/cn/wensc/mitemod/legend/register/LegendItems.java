@@ -5,11 +5,19 @@ import cn.wensc.mitemod.legend.block.LegendMaterials;
 import cn.wensc.mitemod.legend.item.ItemAlchemyPill;
 import cn.wensc.mitemod.legend.item.ItemBagua;
 import cn.wensc.mitemod.legend.item.ItemBaguaBox;
+import cn.wensc.mitemod.legend.item.ItemBootsLuminite;
 import cn.wensc.mitemod.legend.item.ItemBurnSoulCore;
 import cn.wensc.mitemod.legend.item.ItemChalcedony;
 import cn.wensc.mitemod.legend.item.ItemCommonSoulIngot;
+import cn.wensc.mitemod.legend.item.ItemCuirassLuminite;
 import cn.wensc.mitemod.legend.item.ItemForgedSoulIngot;
 import cn.wensc.mitemod.legend.item.ItemGem;
+import cn.wensc.mitemod.legend.item.ItemHelmetLuminite;
+import cn.wensc.mitemod.legend.item.ItemLeggingsLuminite;
+import cn.wensc.mitemod.legend.item.ItemPickaxePurpleSoul;
+import cn.wensc.mitemod.legend.item.ItemPurpleSoulIngot;
+import cn.wensc.mitemod.legend.item.ItemPurpleSoulNugget;
+import cn.wensc.mitemod.legend.item.ItemSevenStarDragonSword;
 import cn.wensc.mitemod.legend.item.ItemRing;
 import cn.wensc.mitemod.legend.item.ItemRingBlade;
 import cn.wensc.mitemod.legend.item.ItemGemBox;
@@ -53,6 +61,12 @@ public class LegendItems {
     public static final ItemCommonSoulIngot commonSoulIngot = new ItemCommonSoulIngot(IdUtil.getNextItemID());
     public static final ItemForgedSoulIngot soulIngot = new ItemForgedSoulIngot(IdUtil.getNextItemID());
     public static final ItemSoulNugget soulNugget = new ItemSoulNugget(IdUtil.getNextItemID());
+    // 照搬 OLD 紫晶系列（id 由 NEW 动态分配）
+    public static final ItemPurpleSoulIngot ingotPurpleSoul = new ItemPurpleSoulIngot(IdUtil.getNextItemID());
+    public static final ItemPurpleSoulNugget purpleSoulNugget = new ItemPurpleSoulNugget(IdUtil.getNextItemID());
+    public static final ItemSevenStarDragonSword swordSevenStarDragon = new ItemSevenStarDragonSword(IdUtil.getNextItemID());
+    public static final ItemHelmetLuminite helmetPurpleSoul = new ItemHelmetLuminite(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL, false);
+    public static final ItemPickaxePurpleSoul pickaxePurpleSoul = new ItemPickaxePurpleSoul(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL);
     public static final ItemRing ring = new ItemRing(IdUtil.getNextItemID());
     public static final ItemSoulSkillIcon soulSkillIcon = new ItemSoulSkillIcon(IdUtil.getNextItemID());
     public static final Material[] RING_BLADE_MATERIALS = {
@@ -69,6 +83,12 @@ public class LegendItems {
             RING_BLADES[i] = new ItemRingBlade(IdUtil.getNextItemID(), RING_BLADE_MATERIALS[i], i);
         }
     }
+
+    // 照搬 OLD Item.platePurpleSoul / legsPurpleSoul / bootsPurpleSoul（id2101-2103）：
+    // 原版护甲模型 + 紫晶材质层，无 JSON/BB 模型。声明放在静态块之后，避免插队改变已有物品的动态 ID。
+    public static final ItemCuirassLuminite platePurpleSoul = new ItemCuirassLuminite(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL, false);
+    public static final ItemLeggingsLuminite legsPurpleSoul = new ItemLeggingsLuminite(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL, false);
+    public static final ItemBootsLuminite bootsPurpleSoul = new ItemBootsLuminite(IdUtil.getNextItemID(), LegendMaterials.PURPLE_SOUL, false);
 
     public static void registerItems(ItemRegistryEvent event) {
         register(event, "soulRing/soul_ring_shard_0", "soul_ring_shard", soulRingShard);
@@ -87,6 +107,14 @@ public class LegendItems {
         register(event, "ingots/common_soul", "ingotCommonSoul", commonSoulIngot);
         register(event, "ingots/soul", "ingotSoul", soulIngot);
         register(event, "nuggets/soul", "soulNugget", soulNugget);
+        register(event, "ingots/purple_soul", "ingot_purple_soul", ingotPurpleSoul);
+        register(event, "nuggets/purple_soul", "purple_soul_nugget", purpleSoulNugget);
+        register(event, "seven_star_dragon_sword", "seven_star_dragon_sword", swordSevenStarDragon);
+        register(event, "purple_soul_helmet", "helmet_purple_soul", helmetPurpleSoul);
+        register(event, "purple_soul_chestplate", "plate_purple_soul", platePurpleSoul);
+        register(event, "purple_soul_leggings", "legs_purple_soul", legsPurpleSoul);
+        register(event, "purple_soul_boots", "boots_purple_soul", bootsPurpleSoul);
+        register(event, "purple_soul_pickaxe", "pickaxe_purple_soul", pickaxePurpleSoul);
         register(event, "ring", "ring", ring);
         register(event, "soulRing/soul_ring_0", "soul_skill_icon", soulSkillIcon);
         for (int i = 0; i < RING_BLADES.length; i++) {
@@ -129,6 +157,31 @@ public class LegendItems {
     }
 
     public static void registerRecipes(CraftingRecipeRegisterEvent event) {
+        // 照搬 OLD RecipesWeapons L39-40 / RecipesArmor / RecipesIngots：紫晶系列
+        event.registerShapedRecipe(new ItemStack(swordSevenStarDragon), true,
+                new Object[]{"*", "*", "#", '*', recipeStack(ingotPurpleSoul, "ingot_purple_soul"),
+                        '#', net.minecraft.Item.netherStar}).skillSet(FIGHTING_SKILLSET);
+        event.registerShapedRecipe(new ItemStack(pickaxePurpleSoul), true,
+                new Object[]{"***", " # ", " # ", '*', recipeStack(ingotPurpleSoul, "ingot_purple_soul"),
+                        '#', net.minecraft.Item.netherStar}).skillSet(FIGHTING_SKILLSET);
+        event.registerShapedRecipe(new ItemStack(helmetPurpleSoul), true,
+                new Object[]{"XXX", "X X", 'X', recipeStack(ingotPurpleSoul, "ingot_purple_soul")});
+        // 照搬 OLD RecipesArmor.addCuirassRecipe / addLeggingsRecipe / addBootsRecipe，无技能限制
+        event.registerShapedRecipe(new ItemStack(platePurpleSoul), true,
+                new Object[]{"X X", "XXX", "XXX", 'X', recipeStack(ingotPurpleSoul, "ingot_purple_soul")});
+        event.registerShapedRecipe(new ItemStack(legsPurpleSoul), true,
+                new Object[]{"XXX", "X X", "X X", 'X', recipeStack(ingotPurpleSoul, "ingot_purple_soul")});
+        event.registerShapedRecipe(new ItemStack(bootsPurpleSoul), true,
+                new Object[]{"X X", "X X", 'X', recipeStack(ingotPurpleSoul, "ingot_purple_soul")});
+        event.registerShapelessRecipe(new ItemStack(purpleSoulNugget, 9), true,
+                new Object[]{recipeStack(ingotPurpleSoul, "ingot_purple_soul")});
+        event.registerShapelessRecipe(new ItemStack(ingotPurpleSoul), true,
+                new Object[]{recipeStack(purpleSoulNugget, "purple_soul_nugget"),
+                        recipeStack(purpleSoulNugget, "purple_soul_nugget"), recipeStack(purpleSoulNugget, "purple_soul_nugget"),
+                        recipeStack(purpleSoulNugget, "purple_soul_nugget"), recipeStack(purpleSoulNugget, "purple_soul_nugget"),
+                        recipeStack(purpleSoulNugget, "purple_soul_nugget"), recipeStack(purpleSoulNugget, "purple_soul_nugget"),
+                        recipeStack(purpleSoulNugget, "purple_soul_nugget"), recipeStack(purpleSoulNugget, "purple_soul_nugget")});
+
         // OLD RecipesMITE:71 铁符文石 = 中心黑曜石 + 上下左右 4 铁粒，技能 MASONRY + FINE_ARTS
         event.registerShapedRecipe(new ItemStack(LegendBlocks.runestoneIron, 1), true,
                 new Object[]{" n ", "n#n", " n ", '#', Block.obsidian, 'n', Item.ironNugget})

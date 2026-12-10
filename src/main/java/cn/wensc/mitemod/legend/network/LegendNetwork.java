@@ -1,6 +1,8 @@
 package cn.wensc.mitemod.legend.network;
 
 import cn.wensc.mitemod.legend.LegendInit;
+import moddedmite.rustedironcore.api.gui.WindowType;
+import moddedmite.rustedironcore.api.gui.WindowTypes;
 import moddedmite.rustedironcore.network.Network;
 import moddedmite.rustedironcore.network.Packet;
 import moddedmite.rustedironcore.network.PacketReader;
@@ -8,6 +10,10 @@ import net.minecraft.ResourceLocation;
 import net.minecraft.ServerPlayer;
 
 public class LegendNetwork {
+
+    public static final WindowType PROPERTIES_WINDOW =
+            WindowTypes.register(new ResourceLocation(LegendInit.MOD_ID, "properties"));
+
     public static final ResourceLocation CLIENT_SIGNAL = new ResourceLocation(LegendInit.MOD_ID, "client_signal");
     public static final ResourceLocation ATTRIBUTES = new ResourceLocation(LegendInit.MOD_ID, "attributes");
     public static final ResourceLocation STORAGE_SYNC = new ResourceLocation(LegendInit.MOD_ID, "storage_sync");

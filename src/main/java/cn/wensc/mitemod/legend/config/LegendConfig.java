@@ -16,7 +16,7 @@ public final class LegendConfig {
     private static final String CONFIG_DIR = "config";
     private static final String CONFIG_FILE = CONFIG_DIR + "/mite-legend.cfg";
 
-    private static int difficulty = 1;
+    private static int difficulty = 2;
     private static boolean showMobSoulRings = true;
     private static boolean systemPropertiesApplied = false;
 
