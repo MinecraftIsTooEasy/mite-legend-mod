@@ -14,9 +14,11 @@ public abstract class ItemToolSoulHarvestMixin {
     @Shadow
     private Material effective_material;
 
+    /** OLD ItemTool: Material.soul || Material.purple_soul -> 4.0F，其余材质由原方法处理。 */
     @Inject(method = "getMaterialHarvestEfficiency()F", at = @At("HEAD"), cancellable = true)
     private void legend$getSoulHarvestEfficiency(CallbackInfoReturnable<Float> cir) {
-        if (this.effective_material == LegendMaterials.SOUL) {
+        if (this.effective_material == LegendMaterials.SOUL
+                || this.effective_material == LegendMaterials.PURPLE_SOUL) {
             cir.setReturnValue(4.0F);
         }
     }
