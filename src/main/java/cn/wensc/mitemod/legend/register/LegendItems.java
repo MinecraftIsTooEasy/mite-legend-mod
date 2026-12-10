@@ -2,6 +2,7 @@ package cn.wensc.mitemod.legend.register;
 
 import cn.wensc.mitemod.legend.LegendInit;
 import cn.wensc.mitemod.legend.block.LegendMaterials;
+import cn.wensc.mitemod.legend.compat.LegendITEIntegration;
 import cn.wensc.mitemod.legend.item.ItemAlchemyPill;
 import cn.wensc.mitemod.legend.item.ItemBagua;
 import cn.wensc.mitemod.legend.item.ItemBaguaBox;
@@ -187,6 +188,8 @@ public class LegendItems {
                         recipeStack(purpleSoulNugget, "purple_soul_nugget"), recipeStack(purpleSoulNugget, "purple_soul_nugget"),
                         recipeStack(purpleSoulNugget, "purple_soul_nugget"), recipeStack(purpleSoulNugget, "purple_soul_nugget"),
                         recipeStack(purpleSoulNugget, "purple_soul_nugget"), recipeStack(purpleSoulNugget, "purple_soul_nugget")});
+
+        LegendITEIntegration.registerPurpleIngotRecipe(event);
 
         // OLD RecipesMITE:71 铁符文石 = 中心黑曜石 + 上下左右 4 铁粒，技能 MASONRY + FINE_ARTS
         event.registerShapedRecipe(new ItemStack(LegendBlocks.runestoneIron, 1), true,
