@@ -34,6 +34,7 @@ import java.util.List;
 
 @Mixin(EntityPlayer.class)
 public abstract class PlayerMixin extends EntityLivingBase implements ILegendPlayer {
+
     public PlayerMixin(World world) {
         super(world);
     }
