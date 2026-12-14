@@ -31,7 +31,9 @@
     "world.WorldRunegateRadiusMixin",
     "world.SpawnerAnimalsMixin",
     "world.BiomeGenBaseMixin",
-    "item.SlotCraftingMixin"
+    "item.SlotCraftingMixin",
+    "item.RecipeHelperBaguaMixin",
+    "item.ItemSoulMetalMaterialMixin"
   ],
   "injectors": {
     "defaultRequire": 1
