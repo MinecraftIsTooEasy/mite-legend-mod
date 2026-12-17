@@ -4,7 +4,11 @@ import huix.glacier.api.extension.material.IArmorMaterial;
 import net.minecraft.Material;
 
 public final class LegendMaterials {
-    public static final float SOUL_DURABILITY = 128.0F;
+    /**
+     * 锻魂材质耐久，与 MITE-ITE 振金保持一致（512）。
+     * 原版用 Material.durability 比较工作台等级门槛：铁 8、远古金属 16、秘银 64、艾德曼 256。
+     */
+    public static final float SOUL_DURABILITY = 512.0F;
     public static final Material SOUL = new SoulMaterial();
     /** 照搬 OLD Material.purple_soul：耐久128、挖掘等级6、不燃、伤害46。 */
     public static final Material PURPLE_SOUL = new PurpleSoulMaterial();

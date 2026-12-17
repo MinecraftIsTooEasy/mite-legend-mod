@@ -36,6 +36,7 @@ import net.minecraft.Item;
 import net.minecraft.ItemStack;
 import net.minecraft.Material;
 import net.minecraft.Skill;
+import net.xiaoyu233.fml.FishModLoader;
 import net.xiaoyu233.fml.reload.event.ItemRegistryEvent;
 import net.xiaoyu233.fml.reload.utils.IdUtil;
 
@@ -190,6 +191,7 @@ public class LegendItems {
                         recipeStack(purpleSoulNugget, "purple_soul_nugget"), recipeStack(purpleSoulNugget, "purple_soul_nugget")});
 
         LegendITEIntegration.registerPurpleIngotRecipe(event);
+        LegendITEIntegration.registerExtremeArmorUpgradeRecipes(event);
 
         // OLD RecipesMITE:71 铁符文石 = 中心黑曜石 + 上下左右 4 铁粒，技能 MASONRY + FINE_ARTS
         event.registerShapedRecipe(new ItemStack(LegendBlocks.runestoneIron, 1), true,
@@ -263,17 +265,9 @@ public class LegendItems {
 
         // 照搬 OLD RecipesMITE L109-119（Block.wood 全 meta，9 条配方）
         for (int meta = 0; meta < Block.wood.getNumSubBlocks(); meta++) {
-            ItemStack plank = new ItemStack(Block.wood, 1, meta);
-            event.registerShapelessRecipe(new ItemStack(gemBox, 1), true, new Object[]{plank, Item.ingotCopper});
-            event.registerShapelessRecipe(new ItemStack(gemBox, 1), true, new Object[]{plank, Item.ingotSilver});
-            event.registerShapelessRecipe(new ItemStack(gemBox, 1), true, new Object[]{plank, Item.ingotGold});
-            event.registerShapelessRecipe(new ItemStack(gemBox, 2), true, new Object[]{plank, Item.ingotIron});
-            event.registerShapelessRecipe(new ItemStack(gemBox, 4), true, new Object[]{plank, Item.ingotAncientMetal});
-            event.registerShapelessRecipe(new ItemStack(gemBox, 6), true, new Object[]{plank, Item.ingotMithril});
-            event.registerShapelessRecipe(new ItemStack(gemBox, 8), true, new Object[]{plank, Item.ingotAdamantium});
-            event.registerShapelessRecipe(new ItemStack(gemBox, 10), true, new Object[]{plank, commonSoulIngot});
-            event.registerShapelessRecipe(new ItemStack(gemBox, 20), true, new Object[]{plank, soulIngot});
+            registerGemBoxRecipes(event, new ItemStack(Block.wood, 1, meta));
         }
+        registerExtremeWoodGemBoxRecipes(event);
         // OLD 还有 Block.wood1 的同样 9 条（L121-130），但 NEW 环境无 Block.wood1（MITE 魔改类），无法照搬
 
         Item[][] baguaIngots = {
@@ -315,6 +309,32 @@ public class LegendItems {
         registerAltarSet(event, 0, Block.blockCopper, Item.ingotCopper);
         for (int meta = 1; meta < 7; meta++) {
             registerAltarSet(event, meta, metalBlocks[meta], coreIngots[meta]);
+        }
+    }
+
+    private static void registerGemBoxRecipes(CraftingRecipeRegisterEvent event, ItemStack wood) {
+        event.registerShapelessRecipe(new ItemStack(gemBox, 1), true, new Object[]{wood, Item.ingotCopper});
+        event.registerShapelessRecipe(new ItemStack(gemBox, 1), true, new Object[]{wood, Item.ingotSilver});
+        event.registerShapelessRecipe(new ItemStack(gemBox, 1), true, new Object[]{wood, Item.ingotGold});
+        event.registerShapelessRecipe(new ItemStack(gemBox, 2), true, new Object[]{wood, Item.ingotIron});
+        event.registerShapelessRecipe(new ItemStack(gemBox, 4), true, new Object[]{wood, Item.ingotAncientMetal});
+        event.registerShapelessRecipe(new ItemStack(gemBox, 6), true, new Object[]{wood, Item.ingotMithril});
+        event.registerShapelessRecipe(new ItemStack(gemBox, 8), true, new Object[]{wood, Item.ingotAdamantium});
+        event.registerShapelessRecipe(new ItemStack(gemBox, 10), true, new Object[]{wood, commonSoulIngot});
+        event.registerShapelessRecipe(new ItemStack(gemBox, 20), true, new Object[]{wood, soulIngot});
+    }
+
+    /** Extreme 新增的枫木/樱花木原木（woodEX）也能像原版木头一样制作宝石箱。 */
+    private static void registerExtremeWoodGemBoxRecipes(CraftingRecipeRegisterEvent event) {
+        if (!FishModLoader.hasMod("extreme")) return;
+        try {
+            Class<?> blocks = Class.forName("cn.wensc.mitemod.extreme.register.EXBlocksRegistryInit");
+            Block extremeWood = (Block) blocks.getField("woodEX").get(null);
+            for (int meta = 0; meta < extremeWood.getNumSubBlocks(); meta++) {
+                registerGemBoxRecipes(event, new ItemStack(extremeWood, 1, meta));
+            }
+        } catch (ReflectiveOperationException e) {
+            System.err.println("[MITE Legend] Failed to register Extreme wood gem box recipes: " + e);
         }
     }
 }

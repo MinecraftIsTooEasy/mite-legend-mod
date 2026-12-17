@@ -25,3 +25,5 @@ bin/
 
 # macos
 *.DS_Store
+
+.dsh
