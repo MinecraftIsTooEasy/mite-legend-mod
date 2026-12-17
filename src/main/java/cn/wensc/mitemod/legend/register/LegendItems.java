@@ -285,6 +285,10 @@ public class LegendItems {
                 {Item.ingotAdamantium},
                 {soulIngot}
         };
+        for (Item ingot : baguaIngots[0]) {
+            event.registerShapedRecipe(new ItemStack(baguaBox, 1, ItemBaguaBox.STARTER), true,
+                    new Object[]{"###", "#J#", "###", '#', ingot, 'J', chalcedony}).difficulty(25);
+        }
         for (int level = 0; level < baguaIngots.length; level++) {
             for (Item ingot : baguaIngots[level]) {
                 event.registerShapelessRecipe(new ItemStack(baguaBox, 1, level), true,

@@ -206,7 +206,7 @@ public class ItemBagua extends Item{
     }
 
     public int getMinProperties(){
-        return 1;
+        return this.effective_material == Material.copper ? 6 : 1;
     }
 
     public int getMaxProperties(){

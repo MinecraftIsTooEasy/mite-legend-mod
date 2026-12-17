@@ -167,7 +167,6 @@ tasks.register("modPackZip", Zip) {
         exclude { it.name.startsWith("Gson-") || it.name.startsWith("gson-") }
         exclude { it.name.startsWith("fabric-loader-") }
         exclude { it.name.startsWith("brigadier-") }
-        exclude { it.name.startsWith("MixinConflictHelper-") }
     }
     // RIC 按项目实际使用的版本打包。
     from(configurations.runtimeClasspath.filter { it.name.startsWith("rusted-iron-core-") })

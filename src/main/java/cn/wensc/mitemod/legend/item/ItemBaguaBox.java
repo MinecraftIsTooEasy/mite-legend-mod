@@ -15,8 +15,9 @@ import net.minecraft.Material;
 import java.util.List;
 
 public class ItemBaguaBox extends Item {
-    public static final String[] subItems = new String[] {"level1", "level2", "level3", "level4", "level5", "level6", "level7"};
-    private Icon[] icons = new Icon[7];
+    public static final String[] subItems = new String[] {"level1", "level2", "level3", "level4", "level5", "level6", "level7", "starter"};
+    public static final int STARTER = 7;
+    private final Icon[] icons = new Icon[subItems.length];
 
     public ItemBaguaBox(int id) {
         super(id, LegendInit.RESOURCE_PREFIX + "bagua/bagua_box_level1", subItems.length);
@@ -29,41 +30,46 @@ public class ItemBaguaBox extends Item {
     @Override
     public String getUnlocalizedName(ItemStack stack) {
         if (stack == null) return super.getUnlocalizedName();
-        int meta = Math.max(0, Math.min(6, stack.getItemSubtype()));
+        int meta = Math.max(0, Math.min(subItems.length - 1, stack.getItemSubtype()));
         return super.getUnlocalizedName() + "." + subItems[meta];
     }
 
     @Override
     public void getSubItems(int itemId, CreativeTabs tab, List list) {
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < subItems.length; i++) {
             list.add(new ItemStack(itemId, 1, i));
         }
     }
 
     @Override
     public void registerIcons(IconRegister register) {
-        icons = new Icon[7];
-        for (int i = 0; i < 7; i++) {
-            icons[i] = register.registerIcon(LegendInit.RESOURCE_PREFIX + "bagua/bagua_box_level" + (i + 1));
+        for (int i = 0; i < subItems.length; i++) {
+            icons[i] = register.registerIcon(LegendInit.RESOURCE_PREFIX + "bagua/bagua_box_" + subItems[i]);
         }
     }
 
     @Override
     public Icon getIconFromSubtype(int meta) {
-        return icons[Math.max(0, Math.min(6, meta))];
+        return icons[Math.max(0, Math.min(icons.length - 1, meta))];
     }
 
     @Override
     public void addInformation(ItemStack stack, EntityPlayer player, List info, boolean extended, net.minecraft.Slot slot) {
         if (extended) {
             info.add("");
-            info.add(net.minecraft.EnumChatFormatting.LIGHT_PURPLE + net.minecraft.I18n.getString("bagua_box.explain"));
+            String key = stack.getItemSubtype() == STARTER ? "bagua_box.starter.explain" : "bagua_box.explain";
+            info.add(net.minecraft.EnumChatFormatting.LIGHT_PURPLE + net.minecraft.I18n.getString(key));
             info.add(net.minecraft.EnumChatFormatting.LIGHT_PURPLE + net.minecraft.I18n.getString("bagua_box.ctrl.explain"));
         }
         super.addInformation(stack, player, info, extended, slot);
     }
 
-    // 照搬 OLD ItemBaguaBox L69-93
+    private void giveBagua(EntityPlayer player, ItemBagua item, int position) {
+        ItemStack bagua = new ItemStack(item, 1, position);
+        item.initialProperties(bagua);
+        player.inventory.addItemStackToInventoryOrDropIt(bagua);
+    }
+
     @Override
     public boolean onItemRightClick(EntityPlayer player, float partialTicks, boolean ctrl) {
         if (player.onServer()) {
@@ -72,21 +78,22 @@ public class ItemBaguaBox extends Item {
                     0.8F, 0.8F + player.worldObj.rand.nextFloat() * 0.4F);
             ItemStack current = player.getHeldItemStack();
             if (current == null) return true;
-            int level = Math.max(0, Math.min(LegendItems.BAGUA.length - 1, current.getItemSubtype()));
+            int subtype = current.getItemSubtype();
+            int count = ctrl ? current.stackSize : 1;
             if (ctrl) {
                 player.setHeldItemStack(null);
-                for (int i = 0; i < current.stackSize; i++) {
-                    ItemStack bagua = new ItemStack(LegendItems.BAGUA[level], 1,
-                            player.worldObj.rand.nextInt(ItemBagua.subItems.length));
-                    LegendItems.BAGUA[level].initialProperties(bagua);
-                    player.inventory.addItemStackToInventoryOrDropIt(bagua);
-                }
             } else {
                 player.convertOneOfHeldItem(null);
-                ItemStack bagua = new ItemStack(LegendItems.BAGUA[level], 1,
-                        player.worldObj.rand.nextInt(ItemBagua.subItems.length));
-                LegendItems.BAGUA[level].initialProperties(bagua);
-                player.inventory.addItemStackToInventoryOrDropIt(bagua);
+            }
+            for (int i = 0; i < count; i++) {
+                if (subtype == STARTER) {
+                    for (int pos = 0; pos < ItemBagua.subItems.length; pos++) {
+                        giveBagua(player, LegendItems.BAGUA[0], pos);
+                    }
+                } else {
+                    int level = Math.max(0, Math.min(LegendItems.BAGUA.length - 1, subtype));
+                    giveBagua(player, LegendItems.BAGUA[level], player.worldObj.rand.nextInt(ItemBagua.subItems.length));
+                }
             }
         } else {
             player.bobItem();
