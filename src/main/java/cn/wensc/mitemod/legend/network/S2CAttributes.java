@@ -1,6 +1,8 @@
 package cn.wensc.mitemod.legend.network;
 
 import cn.wensc.mitemod.legend.api.ILegendAttributes;
+import cn.wensc.mitemod.legend.api.ILegendMob;
+import cn.wensc.mitemod.legend.api.ILegendPlayer;
 import cn.wensc.mitemod.legend.soul.LegendLivingData;
 import moddedmite.rustedironcore.network.Packet;
 import moddedmite.rustedironcore.network.PacketByteBuf;
@@ -11,43 +13,40 @@ import net.minecraft.ResourceLocation;
 import net.minecraft.World;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
 public class S2CAttributes implements Packet {
-    private static final Map<Integer, S2CAttributes> PENDING = new HashMap<>();
+    private static final Map<Integer, S2CAttributes> PENDING = new LinkedHashMap<>();
+    private static final int MAX_PENDING = 512;
     private static final long PENDING_TIMEOUT_MS = 10000L;
 
     private int entityId;
-    private int[] attributes = new int[8];
-    private List<Integer> tiers = new ArrayList<>();
-    private String skillState = "";
+    private int[] attributes;
+    private List<Integer> tiers;
     private byte stage;
     private byte soulGrade;
 
     // 照搬 OLD PacketEntityLivingBaseAttribute 的 8 个战斗属性字段
     private float gemDamage;
     private int damagePower, crit, critDamage, parry, puncture, dodge, accuracy;
-    private int pillCooldown;
 
     private transient long queuedAt;
     private transient World queuedWorld;
 
     public S2CAttributes(EntityLivingBase entity) {
         this.entityId = entity.entityId;
-        this.attributes = LegendLivingData.attributes(entity).clone();
-        this.tiers = new ArrayList<>(LegendLivingData.tiers(entity));
-        String state = LegendLivingData.skillState(entity);
-        this.skillState = state == null ? "" : state;
-        if (entity instanceof cn.wensc.mitemod.legend.api.ILegendPlayer) {
-            this.stage = ((cn.wensc.mitemod.legend.api.ILegendPlayer) entity).getLegendStage();
-            this.soulGrade = ((cn.wensc.mitemod.legend.api.ILegendPlayer) entity).getLegendSoulGrade();
-            this.pillCooldown = ((cn.wensc.mitemod.legend.api.ILegendPlayer) entity).getPillCooldownTime();
-        } else if (entity instanceof cn.wensc.mitemod.legend.api.ILegendMob) {
-            this.stage = ((cn.wensc.mitemod.legend.api.ILegendMob) entity).getLegendStage();
-            this.soulGrade = ((cn.wensc.mitemod.legend.api.ILegendMob) entity).getLegendSoulGrade();
+        this.tiers = List.copyOf(LegendLivingData.tiers(entity));
+        if (entity instanceof ILegendPlayer player) {
+            this.attributes = player.getLegendAttributes().clone();
+            this.stage = player.getLegendStage();
+            this.soulGrade = player.getLegendSoulGrade();
+        } else if (entity instanceof ILegendMob mob) {
+            this.stage = mob.getLegendStage();
+            this.soulGrade = mob.getLegendSoulGrade();
         }
         if (entity instanceof ILegendAttributes) {
             ILegendAttributes a = (ILegendAttributes) entity;
@@ -62,12 +61,28 @@ public class S2CAttributes implements Packet {
         }
     }
 
+    /** 只比较公开数据。未换装时不扫描八卦 NBT，也不构造新包。 */
+    public boolean matches(EntityPlayer player, boolean equipmentChanged) {
+        ILegendPlayer p = (ILegendPlayer) player;
+        ILegendAttributes a = (ILegendAttributes) player;
+        return entityId == player.entityId && stage == p.getLegendStage() && soulGrade == p.getLegendSoulGrade()
+                && gemDamage == a.getRawGemDamage() && damagePower == a.getRawDamagePower()
+                && crit == a.getRawCrit() && critDamage == a.getRawCritDamage()
+                && parry == a.getRawParry() && puncture == a.getRawPuncture()
+                && dodge == a.getRawDodge() && accuracy == a.getRawAccuracy()
+                && (!equipmentChanged || (tiers.equals(p.getLegendSoulRingTiers())
+                && Arrays.equals(attributes, p.getLegendAttributes())));
+    }
+
     public S2CAttributes(PacketByteBuf buf) {
         this.entityId = buf.readInt();
-        for (int i = 0; i < attributes.length; i++) attributes[i] = buf.readInt();
+        if (buf.readBoolean()) {
+            attributes = new int[8];
+            for (int i = 0; i < attributes.length; i++) attributes[i] = buf.readInt();
+        }
         int size = buf.readByte() & 255;
+        tiers = new ArrayList<>(size);
         for (int i = 0; i < size; i++) tiers.add(buf.readByte() & 255);
-        this.skillState = buf.readString();
         this.stage = buf.readByte();
         this.soulGrade = buf.readByte();
         this.gemDamage = buf.readFloat();
@@ -78,17 +93,16 @@ public class S2CAttributes implements Packet {
         this.puncture = buf.readInt();
         this.dodge = buf.readInt();
         this.accuracy = buf.readInt();
-        this.pillCooldown = buf.readInt();
-        this.queuedAt = System.currentTimeMillis();
     }
 
     @Override
     public void write(PacketByteBuf buf) {
         buf.writeInt(entityId);
-        for (int value : attributes) buf.writeInt(value);
-        buf.writeByte(Math.min(255, tiers.size()));
+        // 怪物的派生属性可由魂环总年限恢复，无需重复传输八个整数。
+        buf.writeBoolean(attributes != null);
+        if (attributes != null) for (int value : attributes) buf.writeInt(value);
+        buf.writeByte(tiers.size());
         for (int tier : tiers) buf.writeByte(tier);
-        buf.writeString(skillState == null ? "" : skillState);
         buf.writeByte(stage);
         buf.writeByte(soulGrade);
         buf.writeFloat(gemDamage);
@@ -99,26 +113,29 @@ public class S2CAttributes implements Packet {
         buf.writeInt(puncture);
         buf.writeInt(dodge);
         buf.writeInt(accuracy);
-        buf.writeInt(pillCooldown);
     }
 
     @Override
     public void apply(EntityPlayer player) {
-        Entity entity = player == null || player.worldObj == null ? null : player.worldObj.getEntityByID(entityId);
+        Entity entity = player != null && player.entityId == entityId ? player
+                : player == null || player.worldObj == null ? null : player.worldObj.getEntityByID(entityId);
         if (entity instanceof EntityLivingBase) {
             PENDING.remove(entityId);
             applyTo(player, (EntityLivingBase) entity);
             return;
         }
 
-        // 包比实体生成包先到时先暂存，客户端下一 tick 再试。
+        // 仅处理偶发的到包顺序差异，限制等待队列的大小和重试频率。
+        PENDING.remove(entityId);
+        if (PENDING.size() >= MAX_PENDING) PENDING.remove(PENDING.keySet().iterator().next());
         this.queuedAt = System.currentTimeMillis();
         this.queuedWorld = player == null ? null : player.worldObj;
         PENDING.put(entityId, this);
     }
 
     public static void flushPending(EntityPlayer player) {
-        if (PENDING.isEmpty() || player == null || player.worldObj == null || !player.worldObj.isRemote) return;
+        if (PENDING.isEmpty() || player == null || player.worldObj == null || !player.worldObj.isRemote
+                || player.ticksExisted % 5 != 0) return;
         long now = System.currentTimeMillis();
         Iterator<Map.Entry<Integer, S2CAttributes>> iterator = PENDING.entrySet().iterator();
         while (iterator.hasNext()) {
@@ -141,7 +158,9 @@ public class S2CAttributes implements Packet {
     }
 
     private void applyTo(EntityPlayer player, EntityLivingBase entity) {
-        LegendLivingData.applySync(entity, attributes, tiers, skillState, stage, soulGrade, entity != player);
+        // 实体销毁后 ID 可能被复用，不能把怪物快照套到玩家身上。
+        if ((entity instanceof ILegendPlayer) != (attributes != null)) return;
+        LegendLivingData.applySync(entity, attributes, tiers, null, stage, soulGrade, entity != player);
         // 照搬 OLD：8 个战斗属性照常同步（包括本机玩家）
         if (entity instanceof ILegendAttributes) {
             ILegendAttributes a = (ILegendAttributes) entity;
@@ -153,9 +172,6 @@ public class S2CAttributes implements Packet {
             a.setPuncture(puncture);
             a.setDodge(dodge);
             a.setAccuracy(accuracy);
-        }
-        if (entity instanceof cn.wensc.mitemod.legend.api.ILegendPlayer) {
-            ((cn.wensc.mitemod.legend.api.ILegendPlayer) entity).setPillCooldownTime(pillCooldown);
         }
     }
 

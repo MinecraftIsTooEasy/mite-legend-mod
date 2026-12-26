@@ -8,4 +8,6 @@ public interface ILegendLiving {
     List<DamageMonitorAtom> getDamageMonitor();
 
     void addDamageMonitor(DamageMonitorAtom atom);
+
+    void initializeLegendSpawnAttributes();
 }

@@ -1,9 +1,6 @@
 package cn.wensc.mitemod.legend.mixin.entity;
 
 import cn.wensc.mitemod.legend.api.ILegendPlayer;
-import cn.wensc.mitemod.legend.network.LegendNetwork;
-import cn.wensc.mitemod.legend.network.S2CAttributes;
-import cn.wensc.mitemod.legend.network.S2CLegendStorage;
 import net.minecraft.EntityPlayer;
 import net.minecraft.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,17 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ServerPlayerDimensionSyncMixin {
     @Inject(method = "travelToDimension", at = @At("RETURN"))
     private void legend$syncOnTravel(int dimension, CallbackInfo ci) {
-        legend$resync((ServerPlayer) (Object) this);
+        ((ILegendPlayer) (Object) this).requestLegendResync();
     }
 
     @Inject(method = "clonePlayer", at = @At("RETURN"))
     private void legend$syncOnClone(EntityPlayer original, boolean respawn, CallbackInfo ci) {
-        legend$resync((ServerPlayer) (Object) this);
-    }
-
-    private static void legend$resync(ServerPlayer player) {
-        if (!(player instanceof ILegendPlayer)) return;
-        LegendNetwork.sendToPlayer(player, new S2CLegendStorage(player));
-        LegendNetwork.sendToPlayer(player, new S2CAttributes(player));
+        ((ILegendPlayer) (Object) this).requestLegendResync();
     }
 }

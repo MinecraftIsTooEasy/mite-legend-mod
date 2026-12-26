@@ -6,7 +6,6 @@ import cn.wensc.mitemod.legend.config.LegendManyLibConfig;
 import cn.wensc.mitemod.legend.soul.LegendLivingData;
 import net.minecraft.Entity;
 import net.minecraft.EntityLivingBase;
-import net.minecraft.EntityMob;
 import net.minecraft.EntityPlayer;
 import net.minecraft.Minecraft;
 import net.minecraft.OpenGlHelper;
@@ -38,7 +37,7 @@ public final class LegendRender {
             if (isSelf
                     ? !LegendManyLibConfig.SHOW_SELF_SOUL_RINGS.getBooleanValue()
                     : !LegendManyLibConfig.SHOW_PLAYER_SOUL_RINGS.getBooleanValue()) return;
-        } else if (entity instanceof EntityMob && !LegendManyLibConfig.SHOW_MOB_SOUL_RINGS.getBooleanValue()) {
+        } else if (entity instanceof ILegendMob && !LegendManyLibConfig.SHOW_MOB_SOUL_RINGS.getBooleanValue()) {
             return;
         }
         List<Integer> tiers = LegendLivingData.tiers(entity);

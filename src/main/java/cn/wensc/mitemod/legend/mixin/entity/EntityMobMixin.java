@@ -1,11 +1,9 @@
 package cn.wensc.mitemod.legend.mixin.entity;
 
-import cn.wensc.mitemod.legend.register.LegendItems;
 import cn.wensc.mitemod.legend.api.ILegendMob;
-import cn.wensc.mitemod.legend.item.ItemSoulRing;
 import cn.wensc.mitemod.legend.soul.LegendMobRings;
-import cn.wensc.mitemod.legend.soul.SoulRingSkillType;
-import net.minecraft.EntityCreature;
+import net.minecraft.EntityDragon;
+import net.minecraft.EntityLiving;
 import net.minecraft.EntityMob;
 import net.minecraft.ItemStack;
 import net.minecraft.NBTTagCompound;
@@ -13,16 +11,12 @@ import net.minecraft.NBTTagList;
 import net.minecraft.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
-@Mixin(EntityMob.class)
-public abstract class EntityMobMixin extends EntityCreature implements ILegendMob {
+@Mixin({EntityMob.class, EntityDragon.class})
+public abstract class EntityMobMixin extends EntityLiving implements ILegendMob {
     public EntityMobMixin(World world) {
         super(world);
     }
@@ -30,9 +24,12 @@ public abstract class EntityMobMixin extends EntityCreature implements ILegendMo
     @Unique
     private List<ItemStack> legendMobRings = new ArrayList<>();
     @Unique
-    private int[] legendSyncedAttributes = new int[8];
+    private int[] legendSyncedAttributes;
     @Unique
-    private List<Integer> legendSyncedTiers = new ArrayList<>();
+    private List<Integer> legend$tiers = List.of();
+    @Unique private int legend$years;
+    @Unique private int legend$rate;
+    @Unique private int legend$maxTier = -1;
     @Unique
     private String legendSkillState = "";
     @Unique
@@ -43,8 +40,7 @@ public abstract class EntityMobMixin extends EntityCreature implements ILegendMo
     @Unique
     private void legend$ensure() {
         if (legendMobRings == null) legendMobRings = new ArrayList<>();
-        if (legendSyncedAttributes == null) legendSyncedAttributes = new int[8];
-        if (legendSyncedTiers == null) legendSyncedTiers = new ArrayList<>();
+        if (legend$tiers == null) legend$tiers = List.of();
         if (legendSkillState == null) legendSkillState = "";
     }
 
@@ -57,43 +53,62 @@ public abstract class EntityMobMixin extends EntityCreature implements ILegendMo
     @Override
     public void setLegendMobRings(List<ItemStack> rings) {
         legendMobRings = rings == null ? new ArrayList<>() : new ArrayList<>(rings);
+        legend$cacheTiers(LegendMobRings.fromStacks(legendMobRings));
+    }
+
+    @Unique
+    private void legend$cacheTiers(List<Integer> tiers) {
+        legend$tiers = List.copyOf(tiers);
+        legend$years = LegendMobRings.sumYears(legend$tiers);
+        legendSyncedAttributes = null;
+        legend$maxTier = -1;
+        for (int tier : legend$tiers) legend$maxTier = Math.max(legend$maxTier, tier);
+        legend$updateRate();
+    }
+
+    @Unique
+    private void legend$updateRate() {
+        legend$rate = 0;
+        for (int tier : legend$tiers) if (tier <= legendSoulGrade) legend$rate += tier + 1;
     }
 
     @Override
     public List<Integer> getLegendSoulRingTiers() {
         legend$ensure();
-        if (worldObj != null && worldObj.isRemote) {
-            return legendSyncedTiers;
-        }
-        return LegendMobRings.fromStacks(legendMobRings);
+        return legend$tiers;
     }
 
     @Override
     public int getLegendSoulRingYearSum() {
-        return LegendMobRings.sumYears(getLegendSoulRingTiers());
+        return legend$years;
     }
+
+    @Override public int getLegendSoulRingRateSum() { return legend$rate; }
+    @Override public int getLegendMaxSoulRing() { return legend$maxTier; }
 
     @Override
     public int[] getLegendAttributes() {
         legend$ensure();
-        if (worldObj != null && worldObj.isRemote) return legendSyncedAttributes;
+        if (legendSyncedAttributes != null) return legendSyncedAttributes;
         int sum = getLegendSoulRingYearSum();
         int[] values = new int[8];
         values[0] = sum / 50000;
         values[1] = sum / 10000;
         values[2] = Math.max(1, sum / 500000);
         values[3] = Math.max(1, sum / 1000000);
+        legendSyncedAttributes = values;
         return values;
     }
 
     @Override
     public void applyLegendSync(int[] attributes, List<Integer> tiers, String state, byte stage, byte soulGrade) {
         legend$ensure();
-        legendSyncedAttributes = Arrays.copyOf(attributes, 8);
-        legendSyncedTiers = new ArrayList<>(tiers);
+        legendSoulGrade = soulGrade;
+        legend$cacheTiers(tiers);
+        // Mixin 0.8.5 在转换数组的 clone 指令时会尝试加载 [I。
+        if (attributes != null) legendSyncedAttributes = java.util.Arrays.copyOf(attributes, attributes.length);
         legendSkillState = state == null ? "" : state;
         setLegendStage(stage);
-        setLegendSoulGrade(soulGrade);
     }
 
     @Override
@@ -114,6 +129,7 @@ public abstract class EntityMobMixin extends EntityCreature implements ILegendMo
     @Override
     public void setLegendSoulGrade(byte soulGrade) {
         legendSoulGrade = soulGrade;
+        legend$updateRate();
     }
 
     @Override
@@ -145,28 +161,16 @@ public abstract class EntityMobMixin extends EntityCreature implements ILegendMo
     public void readLegendMobRings(NBTTagCompound compound) {
         legend$ensure();
         legendMobRings.clear();
-        if (!compound.hasKey("SoulRingItems") && !compound.hasKey("LegendSoulRings")) return;
+        if (!compound.hasKey("SoulRingItems") && !compound.hasKey("LegendSoulRings")) {
+            legend$cacheTiers(List.of());
+            return;
+        }
         NBTTagList list = compound.hasKey("SoulRingItems")
                 ? compound.getTagList("SoulRingItems") : compound.getTagList("LegendSoulRings");
         for (int i = 0; i < list.tagCount(); i++) {
             legendMobRings.add(ItemStack.loadItemStackFromNBT((NBTTagCompound) list.tagAt(i)));
         }
+        legend$cacheTiers(LegendMobRings.fromStacks(legendMobRings));
     }
 
-    @Inject(method = "onUpdate", at = @At("RETURN"))
-    public void legend$onUpdate(CallbackInfo ci) {
-        legend$ensure();
-        if (worldObj == null || worldObj.isRemote) return;
-        if (ticksExisted % 20 == 0) {
-            SoulRingSkillType.tickRingCooldowns(legendMobRings);
-        }
-        if (ticksExisted % 20 == 0) {
-            net.minecraft.EntityLivingBase target = getTarget();
-            if (target != null && getDistanceToEntity(target) <= 8.0D
-                    && canSeeTarget(true)
-                    && cn.wensc.mitemod.legend.soul.LegendLivingData.getSoulRingRateSum(this) > 0) {
-                LegendMobRings.castFirstReady((EntityMob) (Object) this, target);
-                }
-                }
-    }
 }

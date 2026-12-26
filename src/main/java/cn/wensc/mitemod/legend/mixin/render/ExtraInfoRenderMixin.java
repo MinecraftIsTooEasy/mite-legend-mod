@@ -3,8 +3,8 @@ package cn.wensc.mitemod.legend.mixin.render;
 import cn.wensc.mitemod.legend.api.ILegendAttributes;
 import cn.wensc.mitemod.legend.api.ILegendPlayer;
 import cn.wensc.mitemod.legend.soul.LegendLivingData;
+import cn.wensc.mitemod.legend.soul.LegendMobRings;
 import net.minecraft.EntityLivingBase;
-import net.minecraft.EntityMob;
 import net.minecraft.EntityPlayer;
 import net.minecraft.FontRenderer;
 import net.minecraft.Minecraft;
@@ -35,13 +35,16 @@ public abstract class ExtraInfoRenderMixin {
 
         StringBuilder extra = new StringBuilder();
         String strength = null;
-        if (entity instanceof EntityMob) {
-            strength = "[+" + (int) (((ILegendAttributes) entity).getDodge() / 10) + "]";
+        String ringYears = "";
+        if (LegendMobRings.hasSpawnAttributes(entity)) {
+            strength = "[强化+" + (((ILegendAttributes) entity).getDodge() / 10) + "]";
+            int years = LegendLivingData.soulRingYearSum(entity);
+            if (years > 0) ringYears = "[" + years + "年]";
         }
         if (entity instanceof EntityPlayer) {
             ILegendPlayer lp = (ILegendPlayer) entity;
-            extra.append("[").append(stageText(lp.getLegendStage())).append("·")
-                 .append(gradeText(lp.getLegendSoulGrade())).append("]");
+            extra.append("[").append(lp.getLegendStage()).append("灵")
+                 .append(lp.getLegendSoulGrade()).append("魂]");
         }
         if (extra.length() == 0 && strength == null) return;
 
@@ -56,12 +59,16 @@ public abstract class ExtraInfoRenderMixin {
         GL11.glDisable(GL11.GL_LIGHTING);
 
         if (strength != null) {
-            int strengthX = -font.getStringWidth(strength) / 2;
+            int strengthWidth = font.getStringWidth(strength);
+            int strengthX = -(strengthWidth + font.getStringWidth(ringYears)) / 2;
             if (func_110813_b(entity)) {
                 // 有名称时接在名称右侧，不再写在名称上方
                 strengthX = font.getStringWidth(entity.getTranslatedEntityName()) / 2 + 4;
             }
             font.drawString(strength, strengthX, 0, 0xFF55FF);
+            if (!ringYears.isEmpty()) {
+                font.drawString(ringYears, strengthX + strengthWidth, 0, 0xf36700);
+            }
         }
         if (extra.length() > 0) {
             String text = extra.toString();
@@ -78,6 +85,4 @@ public abstract class ExtraInfoRenderMixin {
         GL11.glPopMatrix();
     }
 
-    private static String stageText(byte stage) { return String.valueOf(stage + 1); }
-    private static String gradeText(byte grade) { return String.valueOf(grade + 1); }
 }

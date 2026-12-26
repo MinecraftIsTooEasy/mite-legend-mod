@@ -49,6 +49,15 @@ public abstract class EntityLivingBaseMixin extends Entity implements ILegendAtt
     @Unique public int crit;
     @Unique public int damagePower;
     @Unique public boolean legend$forceSpawn;
+    @Unique private boolean legend$spawnInitialized;
+
+    @Override
+    public void initializeLegendSpawnAttributes() {
+        if (legend$spawnInitialized) return;
+        EntityLivingBase entity = (EntityLivingBase) (Object) this;
+        legend$spawnInitialized = true;
+        LegendMobRings.generate(entity);
+    }
 
     @Shadow protected int recentlyHit;
 
@@ -87,12 +96,8 @@ public abstract class EntityLivingBaseMixin extends Entity implements ILegendAtt
     private int legend$propTotal(EnumProperties prop) {
         int total = 0;
         Object self = this;
-        if (self instanceof ILegendPlayer) {
-            net.minecraft.IInventory inv = ((ILegendPlayer) self).getLegendProperties();
-            for (int i = 0; i < inv.getSizeInventory(); i++) {
-                ItemStack stack = inv.getStackInSlot(i);
-                if (stack != null) total += getPropertyByBagua(stack, prop);
-            }
+        if (self instanceof ILegendPlayer player) {
+            return player.getLegendProperties().propertyTotal(prop);
         } else if (self instanceof ILegendMob) {
             for (ItemStack stack : ((ILegendMob) self).getLegendMobRings()) {
                 if (stack != null) total += getPropertyByBagua(stack, prop);
@@ -119,12 +124,8 @@ public abstract class EntityLivingBaseMixin extends Entity implements ILegendAtt
     @Override public float getGemDamage() {
         float total = 0f;
         Object self = this;
-        if (self instanceof ILegendPlayer) {
-            net.minecraft.IInventory inv = ((ILegendPlayer) self).getLegendProperties();
-            for (int i = 0; i < inv.getSizeInventory(); i++) {
-                ItemStack stack = inv.getStackInSlot(i);
-                if (stack != null) total += getPropertyByBagua(stack, EnumProperties.gemDamage) * 0.1f;
-            }
+        if (self instanceof ILegendPlayer player) {
+            total = player.getLegendProperties().equipmentGemDamage();
         }
         return (total + this.gemDamage) * (1f + (float)this.getPropertiesRingLevel() * 0.05f);
     }
@@ -188,22 +189,22 @@ public abstract class EntityLivingBaseMixin extends Entity implements ILegendAtt
         compound.setInteger("Accuracy", this.accuracy);
         compound.setFloat("GemDamage", this.gemDamage);
         compound.setBoolean("isForceSpawn", this.legend$forceSpawn);
+        if (legend$spawnInitialized) compound.setBoolean("LegendSpawnInitialized", true);
+    }
+
+    // 原版读取生命值时会按 getMaxHealth() 截断，必须先恢复怪物的魂环和魂阶。
+    @Inject(method = "readEntityFromNBT", at = @At("HEAD"))
+    private void legend$readMobRings(NBTTagCompound compound, CallbackInfo ci) {
+        if ((Object) this instanceof ILegendMob mob) {
+            mob.readLegendMobRings(compound);
+            if (compound.hasKey("Stage")) mob.setLegendStage(compound.getByte("Stage"));
+            if (compound.hasKey("SoulGrade")) mob.setLegendSoulGrade(compound.getByte("SoulGrade"));
+        }
     }
 
     @Inject(method = "readEntityFromNBT", at = @At("RETURN"))
     private void legend$readRings(NBTTagCompound compound, CallbackInfo ci) {
         Object self = this;
-        if (self instanceof ILegendMob) {
-            ILegendMob mob = (ILegendMob) self;
-            mob.readLegendMobRings(compound);
-            mob.setLegendMobRings(mob.getLegendMobRings());
-            if (compound.hasKey("Stage")) mob.setLegendStage(compound.getByte("Stage"));
-            if (compound.hasKey("SoulGrade")) mob.setLegendSoulGrade(compound.getByte("SoulGrade"));
-        } else if (self instanceof ILegendPlayer) {
-            ILegendPlayer player = (ILegendPlayer) self;
-            if (compound.hasKey("Stage")) player.setLegendStage(compound.getByte("Stage"));
-            if (compound.hasKey("SoulGrade")) player.setLegendSoulGrade(compound.getByte("SoulGrade"));
-        }
         boolean hasDodge = compound.hasKey("Dodge");
         if (compound.hasKey("DamagePower")) this.damagePower = compound.getInteger("DamagePower");
         if (compound.hasKey("Crit")) this.crit = compound.getInteger("Crit");
@@ -215,8 +216,25 @@ public abstract class EntityLivingBaseMixin extends Entity implements ILegendAtt
         if (compound.hasKey("GemDamage")) this.gemDamage = compound.getFloat("GemDamage");
         if (compound.hasKey("isForceSpawn")) this.legend$forceSpawn = compound.getBoolean("isForceSpawn");
 
-        if (!hasDodge && self instanceof ILegendMob && worldObj != null && !worldObj.isRemote) {
-            LegendMobRings.applyLoadedAttributes((EntityLivingBase) (Object) this);
+        EntityLivingBase entity = (EntityLivingBase) self;
+        // 旧档即使没初始化也写入全零属性。已有魂环或基础属性的生物不能重复强化。
+        if (LegendMobRings.needsWorldInitialization(entity)) {
+            legend$spawnInitialized = compound.getBoolean("LegendSpawnInitialized")
+                    || (self instanceof ILegendMob mob ? !mob.getLegendMobRings().isEmpty()
+                    : this.accuracy != 0 || this.puncher != 0);
+        }
+        if (!hasDodge && self instanceof ILegendMob && worldObj != null && !worldObj.isRemote
+                && (!LegendMobRings.isBoss(entity) || legend$spawnInitialized)) {
+            LegendMobRings.applyLoadedAttributes(entity);
+        }
+    }
+
+    // 旧版 EntityLivingBase.getMaxHealth：怪物每点魂环强度 +20，玩家由 LegendPlayerAttribute 单独计算。
+    @Inject(method = "getMaxHealth()F", at = @At("RETURN"), cancellable = true)
+    private void legend$mobRingHealth(CallbackInfoReturnable<Float> cir) {
+        if ((Object) this instanceof ILegendMob) {
+            int rate = LegendLivingData.getSoulRingRateSum((EntityLivingBase) (Object) this);
+            if (rate > 0) cir.setReturnValue(cir.getReturnValueF() + rate * 20.0F);
         }
     }
 

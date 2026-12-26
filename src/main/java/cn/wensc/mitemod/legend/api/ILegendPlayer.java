@@ -14,6 +14,10 @@ public interface ILegendPlayer {
 
     void rebuildLegendSoulRings();
 
+    void requestLegendResync();
+
+    void tickLegendServer();
+
     int getLegendSoulRingYearSum();
 
     int[] getLegendAttributes();

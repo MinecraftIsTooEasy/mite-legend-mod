@@ -1,22 +1,18 @@
 package cn.wensc.mitemod.legend.mixin.entity;
 
-import cn.wensc.mitemod.legend.api.ILegendMob;
+import cn.wensc.mitemod.legend.soul.LegendMobRings;
 import cn.wensc.mitemod.legend.network.LegendNetwork;
 import cn.wensc.mitemod.legend.network.S2CAttributes;
 import net.minecraft.Entity;
 import net.minecraft.EntityLivingBase;
-import net.minecraft.EntityMob;
 import net.minecraft.EntityTrackerEntry;
 import net.minecraft.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.HashSet;
-import java.util.Set;
 
 @Mixin(EntityTrackerEntry.class)
 public abstract class EntityTrackerEntryMixin {
@@ -24,29 +20,18 @@ public abstract class EntityTrackerEntryMixin {
     @Shadow
     public Entity myEntity;
 
-    @Shadow
-    public Set trackingPlayers;
-
-    @Unique
-    private final Set<ServerPlayer> legendSyncedPlayers = new HashSet<>();
-
-    @Inject(method = "tryStartWachingThis(Lnet/minecraft/ServerPlayer;)V", at = @At("RETURN"))
+    // 距离超限时原版在追踪方法内直接移除玩家，不经过其他移除方法。
+    // 跟随原版生成包发送，每次重新进入追踪范围都会同步，也不需要额外的玩家缓存。
+    @Inject(method = "tryStartWachingThis(Lnet/minecraft/ServerPlayer;)V",
+            slice = @Slice(from = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/EntityTrackerEntry;getPacketForThisEntity()Lnet/minecraft/Packet;")),
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/NetServerHandler;sendPacketToPlayer(Lnet/minecraft/Packet;)V",
+                    ordinal = 0, shift = At.Shift.AFTER))
     private void legend$syncAttributesWhenTracked(ServerPlayer player, CallbackInfo ci) {
-        if (player == null || player.worldObj == null || player.worldObj.isRemote) return;
-        if (!trackingPlayers.contains(player)) return;
-        if (!legendSyncedPlayers.add(player)) return;
-        if (!(myEntity instanceof EntityMob)) return;
-        if (!(myEntity instanceof ILegendMob)) return;
-        LegendNetwork.sendToPlayer(player, new S2CAttributes((EntityLivingBase) myEntity));
-    }
-
-    @Inject(method = "removePlayerFromTracker(Lnet/minecraft/ServerPlayer;)V", at = @At("HEAD"))
-    private void legend$forgetSyncedPlayerOnRemove(ServerPlayer player, CallbackInfo ci) {
-        legendSyncedPlayers.remove(player);
-    }
-
-    @Inject(method = "removeFromWatchingList(Lnet/minecraft/ServerPlayer;)V", at = @At("HEAD"))
-    private void legend$forgetSyncedPlayerOnWatchListRemove(ServerPlayer player, CallbackInfo ci) {
-        legendSyncedPlayers.remove(player);
+        if (myEntity instanceof EntityLivingBase living
+                && (living instanceof ServerPlayer || LegendMobRings.hasSpawnAttributes(living))) {
+            LegendNetwork.sendToPlayer(player, new S2CAttributes(living));
+        }
     }
 }

@@ -1,5 +1,7 @@
 package cn.wensc.mitemod.legend.inventory;
 
+import cn.wensc.mitemod.legend.soul.EnumProperties;
+import cn.wensc.mitemod.legend.soul.LegendAttributes;
 import net.minecraft.EntityPlayer;
 import net.minecraft.IInventory;
 import net.minecraft.ItemStack;
@@ -14,8 +16,32 @@ public class LegendStorage implements IInventory {
 
     private final ItemStack[] stacks = new ItemStack[SIZE];
     private boolean dirty = true;
+    private long revision;
+    private long totalsRevision = -1;
+    private final int[] totals = new int[LegendAttributes.PROPERTY_NAMES.length];
+    private float gemDamage;
+
+    // 战斗读取的是装备原始加成，不含同步属性数组中的魂环功力。
+    private void refreshTotals() {
+        if (totalsRevision == revision) return;
+        java.util.Arrays.fill(totals, 0);
+        gemDamage = 0;
+        for (ItemStack stack : stacks) {
+            if (stack == null || stack.stackTagCompound == null || !stack.stackTagCompound.hasKey("properties")) continue;
+            for (EnumProperties prop : EnumProperties.values()) {
+                int value = LegendAttributes.getPropertyByBagua(stack, prop);
+                totals[prop.ordinal()] += value;
+                if (prop == EnumProperties.gemDamage) gemDamage += value * 0.1F;
+            }
+        }
+        totalsRevision = revision;
+    }
+
+    public int propertyTotal(EnumProperties prop) { refreshTotals(); return totals[prop.ordinal()]; }
+    public float equipmentGemDamage() { refreshTotals(); return gemDamage; }
 
     public void readFromNBT(NBTTagCompound compound) {
+        markDirty();
         for (int i = 0; i < SIZE; i++) stacks[i] = null;
         if (compound == null || !compound.hasKey(NBT_KEY)) return;
         NBTTagList list = compound.getTagList(NBT_KEY);
@@ -31,9 +57,6 @@ public class LegendStorage implements IInventory {
                 && "gem_1Phase".equals(stacks[PILL_SLOT].getItem().getUnlocalizedName())) {
             stacks[PILL_SLOT] = null;
         }
-        // 读到数据后必须保持 dirty，让服务端在 tick 里把存档状态下发客户端；
-        // 否则客户端 storage 永远为空，slotClick 会把属性槽物品判定回背包。
-        dirty = true;
     }
 
     public NBTTagCompound writeToNBT(NBTTagCompound compound) {
@@ -49,12 +72,12 @@ public class LegendStorage implements IInventory {
             }
         }
         target.setTag(NBT_KEY, list);
-        dirty = false;
         return target;
     }
 
     public boolean isDirty() { return dirty; }
-    public void markDirty() { dirty = true; }
+    public long revision() { return revision; }
+    public void markDirty() { dirty = true; revision++; }
     public void clearDirty() { dirty = false; }
 
     public ItemStack[] getStacks() { return stacks; }
@@ -63,6 +86,7 @@ public class LegendStorage implements IInventory {
         for (int i = 0; i < SIZE; i++) {
             stacks[i] = incoming != null && i < incoming.length ? incoming[i] : null;
         }
+        revision++;
         dirty = false;
     }
 
@@ -73,11 +97,11 @@ public class LegendStorage implements IInventory {
         if (stack == null) return null;
         if (stack.stackSize <= amount) {
             stacks[slot] = null;
-            dirty = true;
+            markDirty();
             return stack;
         }
         ItemStack split = stack.splitStack(amount);
-        dirty = true;
+        markDirty();
         return split;
     }
     @Override public ItemStack getStackInSlotOnClosing(int slot) {
@@ -89,18 +113,18 @@ public class LegendStorage implements IInventory {
         if (slot < 0 || slot >= SIZE) return;
         stacks[slot] = stack;
         if (stack != null && stack.stackSize > getInventoryStackLimit()) stack.stackSize = getInventoryStackLimit();
-        dirty = true;
+        markDirty();
     }
     @Override public String getCustomNameOrUnlocalized() { return "mite.legend.storage"; }
     @Override public boolean hasCustomName() { return false; }
     @Override public int getInventoryStackLimit() { return 1; }
-    @Override public void onInventoryChanged() { dirty = true; }
+    @Override public void onInventoryChanged() { markDirty(); }
     @Override public boolean isUseableByPlayer(EntityPlayer player) { return true; }
     @Override public void openChest() {}
     @Override public void closeChest() {}
     @Override public boolean isItemValidForSlot(int slot, ItemStack stack) { return true; }
     @Override public void destroyInventory() {
         for (int i = 0; i < SIZE; i++) stacks[i] = null;
-        dirty = true;
+        markDirty();
     }
 }

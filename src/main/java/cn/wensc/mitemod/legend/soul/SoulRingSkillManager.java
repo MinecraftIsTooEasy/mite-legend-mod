@@ -49,6 +49,8 @@ public class SoulRingSkillManager
     private final EntityPlayer player;
     /** 当前激活的魂环技能本地槽位下标；-1 表示未选择（施法时退回"第一个就绪"） */
     private int activeSlot = -1;
+    private String cachedState;
+    private List<Entry> cachedEntries = List.of();
 
     public SoulRingSkillManager(EntityPlayer player)
     {
@@ -200,9 +202,13 @@ public class SoulRingSkillManager
     }
 
     /** 每 20 tick：递减每个已装备魂环 NBT 中的冷却（拔出即暂停、插入即续算）。复用通用逻辑 */
-    public void tickCooldowns()
+    public boolean tickCooldowns()
     {
-        SoulRingSkillType.tickRingCooldowns(getRingStacks());
+        boolean changed = false;
+        for (int slot = 0; slot < SOUL_RING_SLOT_COUNT; slot++) {
+            changed |= SoulRingSkillType.tickRingCooldown(getRingStack(slot));
+        }
+        return changed;
     }
 
     /** 施放第一个就绪（NBT 冷却 {@code <= 0}）的魂环技能，返回 skillId，无可用返回 -1。复用通用逻辑 */
@@ -292,11 +298,20 @@ public class SoulRingSkillManager
         return state;
     }
 
-    /** 客户端：解析 DataWatcher 字符串（含激活槽） */
+    /** HUD 和属性栏共享解析结果，只有收到不同的技能状态时才重新解析。 */
     private List<Entry> getClientEntries()
     {
+        String state = ((ILegendPlayer) player).getLegendSkillState();
+        if (!java.util.Objects.equals(state, cachedState)) {
+            cachedEntries = List.copyOf(parseClientEntries(state));
+            cachedState = state;
+        }
+        return cachedEntries;
+    }
+
+    private List<Entry> parseClientEntries(String s)
+    {
         List<Entry> list = new ArrayList<Entry>();
-        String s = ((ILegendPlayer) player).getLegendSkillState();
         if (s == null || s.isEmpty())
         {
             this.activeSlot = -1;

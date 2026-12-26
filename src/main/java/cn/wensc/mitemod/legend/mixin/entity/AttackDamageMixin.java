@@ -3,9 +3,7 @@ package cn.wensc.mitemod.legend.mixin.entity;
 import cn.wensc.mitemod.legend.api.ILegendAttributes;
 import cn.wensc.mitemod.legend.api.ILegendPlayer;
 import cn.wensc.mitemod.legend.inventory.LegendStorage;
-import cn.wensc.mitemod.legend.network.LegendNetwork;
 import cn.wensc.mitemod.legend.network.PacketDamageMonitor;
-import cn.wensc.mitemod.legend.network.S2CAttributes;
 import cn.wensc.mitemod.legend.potion.LegendPotions;
 import cn.wensc.mitemod.legend.register.LegendItems;
 import cn.wensc.mitemod.legend.sound.LegendSounds;
@@ -116,7 +114,6 @@ public abstract class AttackDamageMixin {
         self.setHealth(self.getMaxHealth());
         player.getLegendProperties().setInventorySlotContents(LegendStorage.PILL_SLOT, null);
         LegendSounds.USE_PILL.play(self.worldObj, self.posX, self.posY, self.posZ, 0.8F, 1.0F);
-        LegendNetwork.sendToAllPlayers(new S2CAttributes((EntityPlayer) self));
         cir.setReturnValue(null);
     }
 

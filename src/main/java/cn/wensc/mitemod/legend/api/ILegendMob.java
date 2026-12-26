@@ -14,6 +14,10 @@ public interface ILegendMob {
 
     int getLegendSoulRingYearSum();
 
+    int getLegendSoulRingRateSum();
+
+    int getLegendMaxSoulRing();
+
     int[] getLegendAttributes();
 
     void applyLegendSync(int[] attributes, List<Integer> tiers, String skillState, byte stage, byte soulGrade);

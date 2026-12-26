@@ -114,23 +114,23 @@ public enum SoulRingSkillType
      * 递减一组魂环物品（玩家插槽堆叠或怪物 mobSoulRings 堆叠）的冷却，各环独立。
      * 与玩家 SoulRingSkillManager 共用，避免怪物侧再实现一遍冷却递减。
      */
-    public static void tickRingCooldowns(List<ItemStack> rings)
+    public static boolean tickRingCooldowns(List<ItemStack> rings)
     {
-        if (rings == null)
-        {
-            return;
-        }
+        if (rings == null) return false;
+        boolean changed = false;
         for (ItemStack stack : rings)
         {
-            if (stack != null && stack.getItem() instanceof ItemSoulRing)
-            {
-                int cd = ItemSoulRing.getRingSkillCD(stack);
-                if (cd > 0)
-                {
-                    ItemSoulRing.setRingSkillCD(stack, cd - 1);
-                }
-            }
+            changed |= tickRingCooldown(stack);
         }
+        return changed;
+    }
+
+    static boolean tickRingCooldown(ItemStack stack) {
+        if (stack == null || !(stack.getItem() instanceof ItemSoulRing)) return false;
+        int cd = ItemSoulRing.getRingSkillCD(stack);
+        if (cd <= 0) return false;
+        ItemSoulRing.setRingSkillCD(stack, cd - 1);
+        return true;
     }
 
     /**

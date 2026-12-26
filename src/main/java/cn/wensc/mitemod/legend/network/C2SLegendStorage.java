@@ -37,8 +37,6 @@ public class C2SLegendStorage implements Packet {
         if (!(player instanceof ILegendPlayer)) return;
         LegendStorage storage = ((ILegendPlayer) player).getLegendStorage();
         storage.setInventorySlotContents(slot, stack);
-        storage.markDirty();
-        LegendNetwork.sendToAllPlayers(new S2CLegendStorage(player));
     }
 
     @Override

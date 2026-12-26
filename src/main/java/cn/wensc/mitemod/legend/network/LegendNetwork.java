@@ -16,6 +16,7 @@ public class LegendNetwork {
 
     public static final ResourceLocation CLIENT_SIGNAL = new ResourceLocation(LegendInit.MOD_ID, "client_signal");
     public static final ResourceLocation ATTRIBUTES = new ResourceLocation(LegendInit.MOD_ID, "attributes");
+    public static final ResourceLocation COOLDOWNS = new ResourceLocation(LegendInit.MOD_ID, "cooldowns");
     public static final ResourceLocation STORAGE_SYNC = new ResourceLocation(LegendInit.MOD_ID, "storage_sync");
     public static final ResourceLocation STORAGE_CHANGE = new ResourceLocation(LegendInit.MOD_ID, "storage_change");
     public static final ResourceLocation DAMAGE_MONITOR = new ResourceLocation(LegendInit.MOD_ID, "damage_monitor");
@@ -24,6 +25,7 @@ public class LegendNetwork {
 
     public static void init() {
         PacketReader.registerClientPacketReader(ATTRIBUTES, S2CAttributes::new);
+        PacketReader.registerClientPacketReader(COOLDOWNS, S2CCooldowns::new);
         PacketReader.registerServerPacketReader(CLIENT_SIGNAL, C2SLegendSignal::new);
         PacketReader.registerClientPacketReader(STORAGE_SYNC, S2CLegendStorage::new);
         PacketReader.registerServerPacketReader(STORAGE_CHANGE, C2SLegendStorage::new);
@@ -34,10 +36,6 @@ public class LegendNetwork {
 
     public static void sendToServer(Packet packet) {
         Network.sendToServer(packet);
-    }
-
-    public static void sendToAllPlayers(Packet packet) {
-        Network.sendToAllPlayers(packet);
     }
 
     public static void sendToPlayer(ServerPlayer player, Packet packet) {

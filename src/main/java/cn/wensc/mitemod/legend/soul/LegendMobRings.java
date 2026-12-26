@@ -13,6 +13,7 @@ import net.minecraft.EntityLivingBase;
 import net.minecraft.EntityMob;
 import net.minecraft.EntityPhaseSpider;
 import net.minecraft.EntityWither;
+import net.minecraft.EntityWolf;
 import net.minecraft.ItemStack;
 import net.minecraft.World;
 
@@ -26,11 +27,23 @@ public final class LegendMobRings {
     private LegendMobRings() {
     }
 
+    public static boolean isBoss(EntityLivingBase entity) {
+        return entity instanceof EntityDragon || entity instanceof EntityWither;
+    }
+
+    public static boolean hasSpawnAttributes(EntityLivingBase entity) {
+        return entity instanceof EntityMob || needsWorldInitialization(entity);
+    }
+
+    public static boolean needsWorldInitialization(EntityLivingBase entity) {
+        return isBoss(entity) || entity instanceof EntityBat
+                || entity instanceof EntityCubic || entity instanceof EntityWolf;
+    }
+
     public static void generate(EntityLivingBase entity) {
         if (!entity.onServer()) return;
         applySpawnAttributes(entity);
-        if (!(entity instanceof EntityMob)) return;
-        ILegendMob mob = (ILegendMob) entity;
+        if (!(entity instanceof ILegendMob mob)) return;
         List<Integer> tiers = new ArrayList<>(mob.getLegendSoulRingTiers());
         Random random = entity.getRNG();
 
@@ -104,10 +117,10 @@ public final class LegendMobRings {
 
     /**
      * 照搬 OLD EntityLivingBase.onSpawned L3579-3615：
-     * 怪物/蝙蝠/Cubic 生成时按坐标与维度附加基础属性，即便没有魂环也会产生强化值。
+     * 按坐标与维度附加基础属性，蝙蝠、方块生物和狼只获得基础属性。
      */
     private static void applySpawnAttributes(EntityLivingBase entity) {
-        if (!(entity instanceof EntityMob) && !(entity instanceof EntityBat) && !(entity instanceof EntityCubic)) return;
+        if (!hasSpawnAttributes(entity)) return;
         if (entity.posX == 0D && entity.posY == 0D && entity.posZ == 0D) {
             net.minecraft.Minecraft.setErrorMessage("call generate soulRing too early, cant find position");
             return;
@@ -154,7 +167,7 @@ public final class LegendMobRings {
     }
 
     private static void applySoulRingAttributes(EntityLivingBase entity) {
-        if (!(entity instanceof EntityMob)) return;
+        if (!(entity instanceof ILegendMob)) return;
         int soulRingSum = LegendLivingData.getSoulRingRateSum(entity);
         if (soulRingSum == 0) return;
         entity.setHealth(entity.getMaxHealth());

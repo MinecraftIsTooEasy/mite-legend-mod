@@ -5,6 +5,7 @@ import cn.wensc.mitemod.legend.api.ILegendPlayer;
 import cn.wensc.mitemod.legend.inventory.LegendStorage;
 import cn.wensc.mitemod.legend.network.LegendNetwork;
 import cn.wensc.mitemod.legend.network.S2CAttributes;
+import cn.wensc.mitemod.legend.network.S2CCooldowns;
 import cn.wensc.mitemod.legend.network.S2CLegendStorage;
 import cn.wensc.mitemod.legend.register.LegendBlocks;
 import cn.wensc.mitemod.legend.register.LegendItems;
@@ -78,6 +79,19 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
     private float legendGradeFailReturn;
     @Unique
     private int legendPillCooldown;
+    @Unique private long legend$ringRevision = -1;
+    @Unique private long legend$attributeRevision = -1;
+    @Unique private S2CAttributes legend$lastPublic;
+    @Unique private String legend$lastSkills;
+    @Unique private int legend$lastPill = -1;
+    @Unique private int legend$serverTicks;
+    @Unique private boolean legend$fullSync = true;
+
+    @Override
+    public void requestLegendResync() {
+        // 等下一次服务端更新，保证重生包已发出、新玩家已绑定连接。
+        legend$fullSync = true;
+    }
 
     @Unique
     private void legend$ensure() {
@@ -117,14 +131,18 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
     @Override
     public List<Integer> getLegendSoulRingTiers() {
         legend$ensure();
+        if (!legendTiersSynced && legend$ringRevision != legendProperties.revision()) rebuildLegendSoulRings();
         return legendTiersSynced ? legendSyncedTiers : legendSoulRingTiers;
     }
 
     @Override
     public void rebuildLegendSoulRings() {
+        LegendStorage storage = legend$properties();
+        if (legend$ringRevision == storage.revision()) return;
+        legend$ringRevision = storage.revision();
         legendSoulRingTiers = new ArrayList<>();
         for (int slot = SoulRingSkillManager.SOUL_RING_SLOT_START; slot < SoulRingSkillManager.SOUL_RING_SLOT_START + SoulRingSkillManager.SOUL_RING_SLOT_COUNT; slot++) {
-            ItemStack stack = legend$properties().getStackInSlot(slot);
+            ItemStack stack = storage.getStackInSlot(slot);
             if (stack != null && stack.getItem() == LegendItems.soulRing) {
                 int tier = Math.max(0, Math.min(7, stack.getItemSubtype()));
                 legendSoulRingTiers.add(tier);
@@ -143,7 +161,11 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
     public int[] getLegendAttributes() {
         legend$ensure();
         if (worldObj != null && worldObj.isRemote) return legendSyncedAttributes;
-        return LegendAttributes.compute(this);
+        if (legend$attributeRevision != legendProperties.revision()) {
+            legendSyncedAttributes = LegendAttributes.compute(this);
+            legend$attributeRevision = legendProperties.revision();
+        }
+        return legendSyncedAttributes;
     }
 
     @Override
@@ -154,7 +176,7 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
             legendSyncedTiers = new ArrayList<>(tiers);
             legendTiersSynced = true;
         }
-        legendSkillState = state == null ? "" : state;
+        if (state != null) legendSkillState = state;
         legendStage = stage;
         legendSoulGrade = soulGrade;
     }
@@ -174,7 +196,9 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
     @Override
     public int castLegendSoulSkill() {
         if (worldObj != null && worldObj.isRemote) return -1;
-        return getSoulRingSkillManager().castActive();
+        int result = getSoulRingSkillManager().castActive();
+        if (result >= 0) setLegendSkillState(getSoulRingSkillManager().buildStateString());
+        return result;
     }
 
     @Override
@@ -275,7 +299,7 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
 
     @Unique
     private void legend$tickAscension() {
-        if (ticksExisted % 10 != 0) return;
+        if (legend$serverTicks % 10 != 0) return;
         EntityPlayer player = (EntityPlayer) (Object) this;
         legend$tickOne(false, legendLevelX, legendLevelY, legendLevelZ, legendLevelTimer);
         legend$tickOne(true, legendGradeX, legendGradeY, legendGradeZ, legendGradeTimer);
@@ -332,8 +356,9 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
                 player.addChatMessage("升魂成功");
                 player.playSound("random.levelup", 0.75F, 1.0F);
             } else {
-                legendGradeFailReturn += 1.0F / ((meta + 2.0F + meta / 2.0F) * 3.0F);
-                player.addChatMessage("升魂失败，增加概率：" + Math.round(legendGradeFailReturn * 100) + "%");
+                float bonus = 1.0F / ((meta + 2.0F + meta / 2.0F) * 3.0F);
+                legendGradeFailReturn += bonus;
+                player.addChatMessage("升魂失败，增加概率：" + Math.round(bonus * 100) + "%");
                 player.playSound("imported.random.level_drain", 0.75F, 1.0F);
             }
             legendGradeTimer = 0;
@@ -347,8 +372,9 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
                 player.addChatMessage("升灵成功");
                 player.playSound("random.levelup", 0.75F, 1.0F);
             } else {
-                legendLevelFailReturn += 1.0F / ((meta + 2.0F) * 3.0F);
-                player.addChatMessage("升灵失败，增加概率：" + Math.round(legendLevelFailReturn * 100) + "%");
+                float bonus = 1.0F / ((meta + 2.0F) * 3.0F);
+                legendLevelFailReturn += bonus;
+                player.addChatMessage("升灵失败，增加概率：" + Math.round(bonus * 100) + "%");
                 player.playSound("imported.random.level_drain", 0.75F, 1.0F);
             }
             legendLevelTimer = 0;
@@ -356,28 +382,24 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
         }
     }
 
-    @Inject(method = "readEntityFromNBT", at = @At("RETURN"))
+    // 父类读 HealF 时会按当前生命上限截断，必须先恢复魂阶和实际装备的魂环。
+    @Inject(method = "readEntityFromNBT", at = @At("HEAD"))
     public void legend$readNBT(NBTTagCompound compound, CallbackInfo ci) {
+        setLegendStage(compound.getByte("Stage"));
+        setLegendSoulGrade(compound.getByte("SoulGrade"));
         legend$properties().readFromNBT(compound);
+        rebuildLegendSoulRings();
         if (compound.hasKey("levelSoulRingFailReuturn")) legendLevelFailReturn = compound.getFloat("levelSoulRingFailReuturn");
         if (compound.hasKey("levelSoulRingGradeFailReuturn")) legendGradeFailReturn = compound.getFloat("levelSoulRingGradeFailReuturn");
-        if (compound.hasKey("SoulRingMap")) {
-            byte[] map = compound.getByteArray("SoulRingMap");
-            legendSoulRingTiers = new ArrayList<>();
-            for (byte b : map) {
-                int idx = b & 255;
-                if (idx >= 0 && idx < EnumSoulRing.values().length) legendSoulRingTiers.add(idx);
-            }
-        }
         if (compound.hasKey("ActiveSoulRingSlot")) {
             getSoulRingSkillManager().setActiveSlot(compound.getInteger("ActiveSoulRingSlot"));
         }
         if (compound.hasKey("alchemyPillCoolTime")) setPillCooldownTime(compound.getInteger("alchemyPillCoolTime"));
-        rebuildLegendSoulRings();
     }
 
     @Inject(method = "writeEntityToNBT", at = @At("RETURN"))
     public void legend$writeNBT(NBTTagCompound compound, CallbackInfo ci) {
+        rebuildLegendSoulRings();
         legend$properties().writeToNBT(compound);
         compound.setFloat("levelSoulRingFailReuturn", legendLevelFailReturn);
         compound.setFloat("levelSoulRingGradeFailReuturn", legendGradeFailReturn);
@@ -396,6 +418,7 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
         setLegendStage(original.getLegendStage());
         setLegendSoulGrade(original.getLegendSoulGrade());
         setPillCooldownTime(((ILegendPlayer) original).getPillCooldownTime());
+        getSoulRingSkillManager().setActiveSlot(((ILegendPlayer) original).getSoulRingSkillManager().getActiveSlot());
 
         ILegendAttributes sourceAttributes = (ILegendAttributes) original;
         ILegendAttributes targetAttributes = (ILegendAttributes) (Object) this;
@@ -411,23 +434,47 @@ public abstract class PlayerMixin extends EntityLivingBase implements ILegendPla
         rebuildLegendSoulRings();
     }
 
-    @Inject(method = "onLivingUpdate", at = @At("RETURN"))
-    public void legend$tick(CallbackInfo ci) {
-        rebuildLegendSoulRings();
-        EntityPlayer player = (EntityPlayer) (Object) this;
-        if (!player.onServer()) return;
-
+    @Override
+    public void tickLegendServer() {
+        if (!((Object) this instanceof ServerPlayer player) || !player.onServer()) return;
+        if (++legend$serverTicks == 20) legend$serverTicks = 0;
         legend$tickAscension();
-        if (legend$properties().isDirty()) {
-            LegendNetwork.sendToAllPlayers(new S2CLegendStorage(player));
-            legend$properties().clearDirty();
+        LegendStorage storage = legend$properties();
+        boolean changed = storage.isDirty();
+        SoulRingSkillManager skills = getSoulRingSkillManager();
+        if (changed || legend$fullSync) {
+            rebuildLegendSoulRings();
+            skills.validateActiveSlot();
         }
-        if (ticksExisted % 20 == 0) {
-            // 照搬 OLD EntityPlayer.onUpdate L947-952：还魂丹冷却每秒 -1
+        boolean cooldownChanged = false;
+        if (legend$serverTicks == 0) {
             if (getPillCooldownTime() > 0) setPillCooldownTime(getPillCooldownTime() - 1);
-            getSoulRingSkillManager().tickCooldowns();
-            setLegendSkillState(getSoulRingSkillManager().buildStateString());
-            LegendNetwork.sendToAllPlayers(new S2CAttributes(player));
+            cooldownChanged = skills.tickCooldowns();
         }
+        boolean publicChanged = legend$lastPublic == null || !legend$lastPublic.matches(player, changed);
+        if (changed || legend$fullSync || cooldownChanged || publicChanged) {
+            setLegendSkillState(skills.buildStateString());
+        }
+        if (player.playerNetServerHandler == null) return;
+        if (changed || legend$fullSync) {
+            LegendNetwork.sendToPlayer(player, new S2CLegendStorage(player));
+            storage.clearDirty();
+        }
+        if (publicChanged || legend$fullSync) {
+            legend$lastPublic = new S2CAttributes(player);
+            // 初次追踪由 EntityTrackerEntry 发送；后续变更只编码一次，复用给本人和追踪者。
+            net.minecraft.Packet packet = legend$lastPublic.toVanilla();
+            player.playerNetServerHandler.sendPacketToPlayer(packet);
+            if (publicChanged) {
+                player.getServerForPlayer().sendPacketToAllPlayersTrackingEntity(player, packet);
+            }
+        }
+        boolean skillsChanged = legend$fullSync || !legendSkillState.equals(legend$lastSkills);
+        if (skillsChanged || legend$lastPill != legendPillCooldown) {
+            LegendNetwork.sendToPlayer(player, new S2CCooldowns(legendPillCooldown, skillsChanged ? legendSkillState : null));
+            legend$lastSkills = legendSkillState;
+            legend$lastPill = legendPillCooldown;
+        }
+        legend$fullSync = false;
     }
 }
